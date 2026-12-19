@@ -21,8 +21,15 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+
       - name: Install locked dependencies
-        run: pod install --deployment
+        run: |
+          gem install cocoapods --version 1.16.2 --no-document
+          pod _1.16.2_ install --deployment
 
       - name: Run unit and UI tests
         id: tests
