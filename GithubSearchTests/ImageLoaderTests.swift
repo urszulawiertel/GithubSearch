@@ -102,6 +102,40 @@ final class ImageLoaderTests: XCTestCase {
         XCTAssertEqual(URLProtocolMock.requestCount, 1)
     }
 
+    func test_cancelledRequestDoesNotConsumeReplacementForSameURL() throws {
+        let queue = OperationQueue()
+        queue.maxConcurrentOperationCount = 1
+        let loader = makeLoader(delegateQueue: queue)
+        let url = try XCTUnwrap(URL(string: "https://example.com/avatar.png"))
+        let response = URLResponse(url: url, mimeType: "image/png", expectedContentLength: -1, textEncodingName: nil)
+        let imageData = makeImageData()
+        let started = expectation(description: "First request started")
+        URLProtocolMock.requestHandler = { _ in
+            URLProtocolMock.requestCount += 1
+            if URLProtocolMock.requestCount == 1 {
+                started.fulfill()
+                return .pending
+            }
+            return .success(response, imageData)
+        }
+
+        let first = loader.loadImage(from: url) { _ in
+            XCTFail("Cancelled request delivered an image")
+        }
+        wait(for: [started], timeout: 2)
+
+        // Hold the cancellation callback until the replacement is registered.
+        queue.isSuspended = true
+        first.cancel()
+        let replacement = expectation(description: "Replacement received its image")
+        loader.loadImage(from: url) { image in
+            XCTAssertNotNil(image)
+            replacement.fulfill()
+        }
+        queue.isSuspended = false
+        wait(for: [replacement], timeout: 2)
+    }
+
     func test_loadImage_returnsNilForNonSuccessfulHTTPResponse() {
         let loader = makeLoader()
         let url = URL(string: "https://example.com/avatar.png")!
@@ -181,10 +215,10 @@ final class ImageLoaderTests: XCTestCase {
         XCTAssertFalse(ImageLoader.supportsImageResponse(response))
     }
 
-    private func makeLoader() -> ImageLoader {
+    private func makeLoader(delegateQueue: OperationQueue? = nil) -> ImageLoader {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [URLProtocolMock.self]
-        let session = URLSession(configuration: configuration)
+        let session = URLSession(configuration: configuration, delegate: nil, delegateQueue: delegateQueue)
         return ImageLoader(session: session)
     }
 
@@ -201,6 +235,7 @@ final class ImageLoaderTests: XCTestCase {
 private final class URLProtocolMock: URLProtocol {
 
     enum StubbedResponse {
+        case pending
         case success(URLResponse, Data)
         case delayedSuccess(URLResponse, Data)
     }
@@ -223,6 +258,8 @@ private final class URLProtocolMock: URLProtocol {
         }
 
         switch handler(request) {
+        case .pending:
+            break
         case let .success(response, data):
             client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
             client?.urlProtocol(self, didLoad: data)

@@ -265,11 +265,65 @@ final class SearchViewModelStateTests: XCTestCase {
         )
     }
 
-    private func makeInput(usernameEvents: [Recorded<Event<String>>]) -> SearchViewModel.Input {
+    private func makeInput(
+        usernameEvents: [Recorded<Event<String>>],
+        loadNextPageEvents: [Recorded<Event<Void>>] = []
+    ) -> SearchViewModel.Input {
         .init(
             username: scheduler.createHotObservable(usernameEvents).asObservable(),
             sortChanged: .empty(),
-            loadNextPage: .empty()
+            loadNextPage: scheduler.createHotObservable(loadNextPageEvents).asObservable()
         )
+    }
+}
+
+extension SearchViewModelStateTests {
+    func test_staleNextPageAfterUsernameChange_doesNotAlterNewResults() throws {
+        let service = GitHubServiceMock()
+        let currentRepos = [Repo.mock(id: 3, name: "MicrosoftRepo")]
+        let oldPage = scheduler.createColdObservable([
+            .next(1_000, RepoPage(repos: [Repo.mock(id: 2, name: "AppleRepo2")], hasNextPage: true)),
+            .completed(1_000)
+        ])
+        let newPage = scheduler.createColdObservable([
+            .next(10, RepoPage(repos: currentRepos, hasNextPage: false)),
+            .completed(10)
+        ])
+        service.fetchReposHandler = { username, page, _, _ in
+            switch (username, page) {
+            case ("apple", 1):
+                return .just(RepoPage(repos: [Repo.mock(id: 1, name: "AppleRepo")], hasNextPage: true))
+            case ("apple", 2):
+                return oldPage.asSingle()
+            case ("microsoft", 1):
+                return newPage.asSingle()
+            default:
+                XCTFail("Unexpected request")
+                return .never()
+            }
+        }
+
+        let output = makeViewModel(service: service).transform(input: makeInput(
+            usernameEvents: [.next(10, "apple"), .next(900, "microsoft")],
+            loadNextPageEvents: [.next(700, ())]
+        ))
+        let observer = scheduler.createObserver(SearchViewModel.SearchState.self)
+        output.state.asObservable().subscribe(observer).disposed(by: disposeBag)
+
+        scheduler.advanceTo(800)
+        XCTAssertEqual(observer.events.last?.value.element?.isLoadingNextPage, true)
+
+        scheduler.advanceTo(1_400)
+        XCTAssertEqual(oldPage.subscriptions, [Subscription(700, 900)])
+        XCTAssertEqual(service.requestedPages, [1, 2, 1])
+        let current = try XCTUnwrap(observer.events.last?.value.element)
+        XCTAssertEqual(current.query, "microsoft")
+        XCTAssertEqual(current.repos, currentRepos)
+        XCTAssertEqual(current.currentPage, 1)
+        XCTAssertFalse(current.hasMorePages)
+        XCTAssertFalse(current.isLoadingNextPage)
+
+        scheduler.advanceTo(1_800)
+        XCTAssertEqual(observer.events.last?.value.element, current)
     }
 }

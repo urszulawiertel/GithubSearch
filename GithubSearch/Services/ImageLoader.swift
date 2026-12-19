@@ -55,7 +55,7 @@ final class ImageLoader: ImageLoading {
             request.completions[requestID] = token
             inFlightRequests[url] = request
         } else {
-            inFlightRequests[url] = InFlightRequest(completions: [requestID: token], task: nil)
+            inFlightRequests[url] = InFlightRequest(id: requestID, completions: [requestID: token], task: nil)
             shouldStartRequest = true
         }
         lock.unlock()
@@ -63,7 +63,7 @@ final class ImageLoader: ImageLoading {
         if shouldStartRequest {
             let request = URLRequest(url: url, cachePolicy: .returnCacheDataElseLoad, timeoutInterval: 30)
             let task = session.dataTask(with: request) { [weak self] data, response, error in
-                self?.handleResponse(for: url, data: data, response: response, error: error)
+                self?.handleResponse(for: url, id: requestID, data: data, response: response, error: error)
             }
 
             lock.lock()
@@ -79,19 +79,21 @@ final class ImageLoader: ImageLoading {
         return token
     }
 
-    private func handleResponse(for url: URL, data: Data?, response: URLResponse?, error: Error?) {
+    private func handleResponse(for url: URL, id: UUID, data: Data?, response: URLResponse?, error: Error?) {
         let image = validatedImage(data: data, response: response, error: error)
+
+        lock.lock()
+        guard let request = inFlightRequests[url], request.id == id else {
+            lock.unlock()
+            return
+        }
+        inFlightRequests.removeValue(forKey: url)
         if let image {
             cache.setObject(image, forKey: url as NSURL)
         }
-
-        let completions: [UUID: TaskToken]
-
-        lock.lock()
-        completions = inFlightRequests.removeValue(forKey: url)?.completions ?? [:]
         lock.unlock()
 
-        DispatchQueue.main.async {
+        DispatchQueue.main.async { [completions = request.completions] in
             completions.values.forEach { $0.completeOnMain(with: image) }
         }
     }
@@ -164,6 +166,7 @@ final class ImageLoader: ImageLoading {
 
 private extension ImageLoader {
     struct InFlightRequest {
+        let id: UUID
         var completions: [UUID: TaskToken]
         var task: URLSessionDataTask?
     }

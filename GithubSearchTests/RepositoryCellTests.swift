@@ -47,8 +47,8 @@ final class RepositoryCellTests: XCTestCase {
         cell.configure(with: Repo.mock(id: 2, owner: .init(login: "owner", avatarUrl: secondURL)))
 
         let secondImage = makeImage(color: .systemBlue)
-        imageLoader.completeLoad(for: firstURL, with: makeImage(color: .systemRed))
         imageLoader.completeLoad(for: secondURL, with: secondImage)
+        imageLoader.completeLoad(for: firstURL, with: makeImage(color: .systemRed))
 
         XCTAssertTrue(cell.displayedAvatarImage === secondImage)
         XCTAssertEqual(cell.avatarContentMode, .scaleAspectFill)
@@ -89,12 +89,12 @@ private final class ImageLoaderSpy: ImageLoading {
         completions[url] = completion
         return Task { [weak self] in
             self?.cancelledURLs.append(url)
-            self?.completions[url] = nil
+            // A callback already queued for delivery can arrive after cancellation.
         }
     }
 
     func completeLoad(for url: URL, with image: UIImage?) {
-        completions[url]?(image)
+        completions.removeValue(forKey: url)?(image)
     }
 }
 
