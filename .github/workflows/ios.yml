@@ -1,0 +1,42 @@
+name: iOS CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.4.1.app/Contents/Developer
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install locked dependencies
+        run: pod install --deployment
+
+      - name: Run unit and UI tests
+        id: tests
+        run: |
+          xcodebuild test \
+            -workspace GithubSearch.xcworkspace \
+            -scheme GithubSearch \
+            -testPlan GithubSearch \
+            -destination 'platform=iOS Simulator,name=iPhone 17 Pro,OS=26.4' \
+            -resultBundlePath GithubSearch.xcresult
+
+      - name: Upload failed test results
+        if: failure() && steps.tests.outcome == 'failure'
+        uses: actions/upload-artifact@v7
+        with:
+          name: GithubSearch-test-results
+          path: '*.xcresult'
