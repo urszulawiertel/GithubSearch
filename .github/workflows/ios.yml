@@ -38,7 +38,7 @@ jobs:
             -workspace GithubSearch.xcworkspace \
             -scheme GithubSearch \
             -testPlan GithubSearch \
-            -destination 'platform=iOS Simulator,name=iPhone 17 Pro,OS=26.4' \
+            -destination 'platform=iOS Simulator,name=iPhone 17 Pro,OS=26.4.1' \
             -resultBundlePath GithubSearch.xcresult
 
       - name: Upload failed test results
