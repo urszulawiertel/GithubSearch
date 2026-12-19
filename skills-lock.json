@@ -1,0 +1,13 @@
+{
+  "skills": {
+    "uikit-expert": {
+      "commit": "08818703deebef31a545b76214d88cde87a0840f",
+      "computedHash": "94bdcf47cbd1dacacb00c40539b8d522f5c7c74da1d475bc201a2fadc4c46cb4",
+      "ref": "main",
+      "skillPath": "uikit-expert/SKILL.md",
+      "source": "ivan-magda/uikit-expert-skill",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
