@@ -4,6 +4,83 @@ import RxCocoa
 @testable import GithubSearch
 
 final class SavedRepositoriesStoreTests: XCTestCase {
+    private let storageKey = "savedRepositories.v1"
+
+    func testMalformedJSONIsBackedUpBeforeSavingAndSurvivesRelaunch() throws {
+        let defaults = try makeDefaults()
+        let original = Data("[{".utf8)
+        defaults.set(original, forKey: storageKey)
+        let store = SavedRepositoriesStore(defaults: defaults)
+        XCTAssertTrue(snapshot(store).isEmpty)
+        store.remove(id: 1)
+        XCTAssertEqual(defaults.data(forKey: storageKey), original)
+        XCTAssertTrue(backups(in: defaults).isEmpty)
+
+        let saved = SavedRepository(repo: try makeRepo())
+        store.save(saved)
+        XCTAssertEqual(backups(in: defaults), [original])
+        let reopened = SavedRepositoriesStore(defaults: defaults)
+        XCTAssertEqual(snapshot(reopened), [saved])
+        reopened.remove(id: saved.id)
+        XCTAssertEqual(backups(in: defaults), [original])
+    }
+
+    func testInvalidRowDoesNotDiscardValidNeighborsOnRemoval() throws {
+        let defaults = try makeDefaults()
+        let original = Data("""
+        [
+            {"id":1,"fullName":"owner/one","stargazersCount":1},
+            {"id":"invalid"},
+            {"id":2,"fullName":"owner/two","stargazersCount":2}
+        ]
+        """.utf8)
+        defaults.set(original, forKey: storageKey)
+        let store = SavedRepositoriesStore(defaults: defaults)
+        XCTAssertEqual(snapshot(store).map(\.id), [1, 2])
+        XCTAssertEqual(defaults.data(forKey: storageKey), original)
+
+        store.remove(id: 1)
+
+        XCTAssertEqual(snapshot(store).map(\.id), [2])
+        XCTAssertEqual(snapshot(SavedRepositoriesStore(defaults: defaults)).map(\.id), [2])
+        XCTAssertEqual(backups(in: defaults), [original])
+    }
+
+    func testSeparateDecodingFailuresPreserveBothOriginals() throws {
+        let defaults = try makeDefaults()
+        let originals = [Data("null".utf8), Data("{}".utf8)]
+        for data in originals {
+            defaults.set(data, forKey: storageKey)
+            let store = SavedRepositoriesStore(defaults: defaults)
+            store.save(SavedRepository(repo: try makeRepo()))
+        }
+        XCTAssertEqual(Set(backups(in: defaults)), Set(originals))
+    }
+
+    func testUnexpectedDefaultsTypeIsPreservedBeforeFirstSave() throws {
+        let defaults = try makeDefaults()
+        defaults.set("unexpected", forKey: storageKey)
+        let store = SavedRepositoriesStore(defaults: defaults)
+        let saved = SavedRepository(repo: try makeRepo())
+        store.save(saved)
+
+        let backupKey = try XCTUnwrap(defaults.dictionaryRepresentation().keys.first {
+            $0.hasPrefix("\(storageKey).backup.")
+        })
+        XCTAssertEqual(defaults.string(forKey: backupKey), "unexpected")
+        XCTAssertEqual(snapshot(SavedRepositoriesStore(defaults: defaults)), [saved])
+    }
+
+    func testHealthyStoreDoesNotCreateBackups() throws {
+        let defaults = try makeDefaults()
+        let saved = SavedRepository(repo: try makeRepo())
+        SavedRepositoriesStore(defaults: defaults).save(saved)
+        SavedRepositoriesStore(defaults: defaults).remove(id: saved.id)
+        SavedRepositoriesStore(defaults: defaults).save(saved)
+
+        XCTAssertTrue(backups(in: defaults).isEmpty)
+    }
+
     func testSavePublishesRowData() throws {
         let store = SavedRepositoriesStore(defaults: try makeDefaults())
         let repo = try makeRepo()
@@ -87,7 +164,7 @@ final class SavedRepositoriesStoreTests: XCTestCase {
         let json = """
         [{"id":1,"fullName":"owner/project","description":"A description","language":"Swift","stargazersCount":42}]
         """
-        defaults.set(Data(json.utf8), forKey: "savedRepositories.v1")
+        defaults.set(Data(json.utf8), forKey: storageKey)
 
         let store = SavedRepositoriesStore(defaults: defaults)
         let repo = try XCTUnwrap(snapshot(store).first?.repository)
@@ -116,6 +193,12 @@ final class SavedRepositoriesStoreTests: XCTestCase {
         var items: [SavedRepository] = []
         store.repositories.drive(onNext: { items = $0 }).dispose()
         return items
+    }
+
+    private func backups(in defaults: UserDefaults) -> [Data] {
+        defaults.dictionaryRepresentation().compactMap { key, value in
+            key.hasPrefix("\(storageKey).backup.") ? value as? Data : nil
+        }
     }
 
     private func makeDefaults() throws -> UserDefaults {
