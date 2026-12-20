@@ -17,20 +17,26 @@ final class SavedRepositoriesViewModel {
     private let store: SavedRepositoriesStore
     private let sort = BehaviorRelay<Sort>(value: .recentlySaved)
 
+    private let query = BehaviorRelay<String>(value: "")
+
     var selectedSort: Driver<Sort> { sort.asDriver() }
+    var searchQuery: Driver<String> { query.asDriver() }
 
     init(store: SavedRepositoriesStore) {
         self.store = store
     }
 
     var rows: Driver<[Row]> {
-        Driver.combineLatest(store.repositories, selectedSort) { repositories, sort in
+        Driver.combineLatest(store.repositories, selectedSort, searchQuery) { repositories, sort, query in
+            let matches = repositories.filter {
+                query.isEmpty || $0.fullName.localizedCaseInsensitiveContains(query)
+            }
             let sorted: [SavedRepository]
             switch sort {
             case .recentlySaved:
-                sorted = repositories
+                sorted = matches
             case .name:
-                sorted = repositories.sorted {
+                sorted = matches.sorted {
                     $0.fullName.localizedCaseInsensitiveCompare($1.fullName) == .orderedAscending
                 }
             }
@@ -45,6 +51,10 @@ final class SavedRepositoriesViewModel {
 
     func setSort(_ sort: Sort) {
         self.sort.accept(sort)
+    }
+
+    func setQuery(_ text: String) {
+        query.accept(text.trimmingCharacters(in: .whitespacesAndNewlines))
     }
 
     func remove(id: Int) {
