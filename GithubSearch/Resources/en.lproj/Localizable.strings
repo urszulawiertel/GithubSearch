@@ -47,6 +47,7 @@
 "repo.details.updated.years_ago" = "Updated %d years ago";
 "repo.details.language.accessibility.label" = "%@, %@ of repository code";
 "repo.details.open.button.title" = "Open in browser";
+"repo.details.share.button.title" = "Share repository";
 "repo.details.open.button.hint" = "Opens the repository in browser.";
 "repo.details.avatar.accessibility.fallback" = "Repository owner avatar";
 "repo.details.avatar.accessibility.label" = "Avatar for %@";

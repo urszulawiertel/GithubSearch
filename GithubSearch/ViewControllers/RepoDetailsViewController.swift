@@ -46,6 +46,7 @@ final class RepoDetailsViewController: UIViewController {
         super.viewDidLoad()
 
         setupSaveButton()
+        setupShareButton()
         setAvatarPlaceholder()
         setupBindings()
         loadDetails(forceRefresh: false)
@@ -72,6 +73,25 @@ final class RepoDetailsViewController: UIViewController {
     }
 
     // MARK: - Setup
+
+    private func setupShareButton() {
+        let button = UIBarButtonItem(barButtonSystemItem: .action, target: nil, action: nil)
+        button.accessibilityLabel = L10n.RepoDetails.shareButtonTitle
+        button.accessibilityIdentifier = "repoDetails.share"
+        navigationItem.rightBarButtonItems = [navigationItem.rightBarButtonItem, button].compactMap { $0 }
+
+        button.rx.tap
+            .subscribe(onNext: { [weak self, weak button] in
+                guard let self, let button else { return }
+                let activity = UIActivityViewController(
+                    activityItems: [self.viewModel.repositoryURL],
+                    applicationActivities: nil
+                )
+                activity.popoverPresentationController?.barButtonItem = button
+                self.present(activity, animated: true)
+            })
+            .disposed(by: disposeBag)
+    }
 
     private func setupSaveButton() {
         let button = UIBarButtonItem()
