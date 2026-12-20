@@ -5,6 +5,7 @@ final class SavedRepositoriesViewModel {
     enum Sort {
         case recentlySaved
         case name
+        case stars
     }
 
     struct Row {
@@ -37,6 +38,10 @@ final class SavedRepositoriesViewModel {
             switch sort {
             case .recentlySaved:
                 sorted = matches
+            case .stars:
+                sorted = matches.sorted {
+                    $0.stargazersCount > $1.stargazersCount
+                }
             case .name:
                 sorted = matches.sorted {
                     $0.fullName.localizedCaseInsensitiveCompare($1.fullName) == .orderedAscending
