@@ -115,6 +115,29 @@ final class SavedRepositoriesStoreTests: XCTestCase {
         XCTAssertEqual(snapshot(SavedRepositoriesStore(defaults: defaults)).map(\.id), [3, 2, 1])
     }
 
+    func testSearchFiltersFullNamesAndRestoresSelectedSortWhenCleared() throws {
+        let store = SavedRepositoriesStore(defaults: try makeDefaults())
+        store.save(SavedRepository(repo: try makeRepo(id: 1, name: "Alpha")))
+        store.save(SavedRepository(repo: try makeRepo(id: 2, name: "Beta")))
+        store.save(SavedRepository(repo: try makeRepo(id: 3, name: "Alpine")))
+        let list = SavedRepositoriesViewModel(store: store)
+        var ids: [Int] = []
+        let subscription = list.rows.drive(onNext: { ids = $0.map(\.id) })
+        defer { subscription.dispose() }
+
+        list.setSort(.name)
+        list.setQuery("  AL  ")
+        XCTAssertEqual(ids, [1, 3])
+        list.setQuery("owner/b")
+        XCTAssertEqual(ids, [2])
+        list.setQuery("missing")
+        XCTAssertTrue(ids.isEmpty)
+        list.setQuery("  ")
+        XCTAssertEqual(ids, [1, 3, 2])
+        list.setSort(.recentlySaved)
+        XCTAssertEqual(ids, [3, 2, 1])
+    }
+
     func testRemovePersistsAndKeepsOtherIDsWithSameName() throws {
         let defaults = try makeDefaults()
         let store = SavedRepositoriesStore(defaults: defaults)

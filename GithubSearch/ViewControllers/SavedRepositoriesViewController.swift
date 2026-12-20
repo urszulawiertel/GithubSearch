@@ -12,6 +12,7 @@ final class SavedRepositoriesViewController: UIViewController {
     private let tableView = UITableView()
     private let emptyLabel = UILabel()
     private let sortButton = UIBarButtonItem()
+    private let searchController = UISearchController(searchResultsController: nil)
 
     init(viewModel: SavedRepositoriesViewModel) {
         self.viewModel = viewModel
@@ -28,6 +29,11 @@ final class SavedRepositoriesViewController: UIViewController {
         title = L10n.Saved.title
         sortButton.title = L10n.Search.sortButtonTitle
         navigationItem.rightBarButtonItem = sortButton
+        searchController.obscuresBackgroundDuringPresentation = false
+        searchController.searchBar.placeholder = L10n.Saved.searchPlaceholder
+        navigationItem.searchController = searchController
+        navigationItem.hidesSearchBarWhenScrolling = false
+        definesPresentationContext = true
         view.backgroundColor = .systemBackground
         tableView.register(UITableViewCell.self, forCellReuseIdentifier: cellIdentifier)
         view.addSubview(tableView)
@@ -68,12 +74,19 @@ final class SavedRepositoriesViewController: UIViewController {
             })
             .disposed(by: disposeBag)
 
-        let rows = viewModel.rows
-        rows.map(\.isEmpty)
+        searchController.searchBar.rx.text.orEmpty
             .distinctUntilChanged()
-            .drive(onNext: { [weak self] isEmpty in
-                self?.tableView.isHidden = isEmpty
-                self?.emptyLabel.isHidden = !isEmpty
+            .subscribe(onNext: { [weak self] text in
+                self?.viewModel.setQuery(text)
+            })
+            .disposed(by: disposeBag)
+
+        let rows = viewModel.rows
+        Driver.combineLatest(rows, viewModel.searchQuery)
+            .drive(onNext: { [weak self] rows, query in
+                self?.tableView.isHidden = rows.isEmpty
+                self?.emptyLabel.text = query.isEmpty ? L10n.Saved.empty : L10n.Saved.noMatches
+                self?.emptyLabel.isHidden = !rows.isEmpty
             })
             .disposed(by: disposeBag)
 

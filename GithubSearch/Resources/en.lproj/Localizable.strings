@@ -89,3 +89,6 @@
 
 "saved.sort.recent" = "Recently saved";
 "saved.sort.name" = "Name";
+
+"saved.search.placeholder" = "Search saved repositories";
+"saved.search.no_matches" = "No saved repositories match your search.";
