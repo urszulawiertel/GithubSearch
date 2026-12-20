@@ -182,6 +182,7 @@ final class RepoDetailsViewModelTests: XCTestCase {
             Self.formatPercentage(25)
         ])
         XCTAssertEqual(state.readmeSection.previewText, "GithubSearch\n\nSearch repositories by user.\n\nBuilt with UIKit.")
+        XCTAssertTrue(state.readmeSection.fullText?.contains("Extra paragraph that should not appear.") == true)
         XCTAssertEqual(state.releaseSection.titleText, "Version 1.0 (v1.0)")
         XCTAssertEqual(state.releaseSection.publishedText, Self.formatDate(GitHubDateParser.date(from: "2026-04-05T10:00:00Z")))
         XCTAssertEqual(state.releaseSection.notesPreviewText, "Initial release notes.")
