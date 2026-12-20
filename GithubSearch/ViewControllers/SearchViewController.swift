@@ -21,6 +21,7 @@ final class SearchViewController: UIViewController {
         static let placeholderHorizontalInset: CGFloat = 32
     }
 
+    let onSavedSelected = PublishRelay<Void>()
     let onRepoSelected = PublishRelay<Repo>()
     #if DEBUG
     /// DEBUG-only navigation event for the debug menu. Release builds do not
@@ -79,6 +80,17 @@ final class SearchViewController: UIViewController {
     }
 
     private func setupNavigationBar() {
+        let savedButton = UIBarButtonItem(
+            image: UIImage(systemName: "bookmark"),
+            style: .plain,
+            target: nil,
+            action: nil
+        )
+        savedButton.accessibilityIdentifier = "search.saved"
+        savedButton.accessibilityLabel = L10n.Saved.title
+        savedButton.rx.tap.bind(to: onSavedSelected).disposed(by: disposeBag)
+        navigationItem.leftBarButtonItem = savedButton
+
         #if DEBUG
         // DEBUG-only navigation item that is compiled out of Release builds.
         let debugBarButtonItem = UIBarButtonItem(

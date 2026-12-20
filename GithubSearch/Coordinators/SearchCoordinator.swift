@@ -13,14 +13,17 @@ final class SearchCoordinator: NavigationCoordinator {
 
     private var childCoordinators: [Coordinator] = []
     private let disposeBag = DisposeBag()
+    private let savedStore: SavedRepositoriesStore
     private let githubService: GitHubServiceType
     private let repositoryInsightsService: RepositoryInsightsServicing
 
     init(
         navigationController: UINavigationController,
+        savedStore: SavedRepositoriesStore = AppLaunchEnvironment.makeSavedStore(),
         githubService: GitHubServiceType = AppLaunchEnvironment.makeGitHubService(),
         repositoryInsightsService: RepositoryInsightsServicing = AppLaunchEnvironment.makeRepositoryInsightsService()
     ) {
+        self.savedStore = savedStore
         self.githubService = githubService
         self.repositoryInsightsService = repositoryInsightsService
         super.init(navigationController: navigationController)
@@ -29,6 +32,12 @@ final class SearchCoordinator: NavigationCoordinator {
     override func start() {
         let viewModel = SearchViewModel(service: githubService)
         let viewController = SearchViewController(viewModel: viewModel)
+
+        viewController.onSavedSelected
+            .subscribe(onNext: { [weak self] in
+                self?.showSavedRepositories()
+            })
+            .disposed(by: disposeBag)
 
         viewController.onRepoSelected
             .subscribe(onNext: { [weak self] repo in
@@ -49,10 +58,22 @@ final class SearchCoordinator: NavigationCoordinator {
         navigationController.setViewControllers([viewController], animated: false)
     }
 
+    private func showSavedRepositories() {
+        guard navigationController.transitionCoordinator == nil else { return }
+        let viewModel = SavedRepositoriesViewModel(store: savedStore)
+        let controller = SavedRepositoriesViewController(viewModel: viewModel)
+        controller.onRepoSelected = { [weak self] repo in
+            self?.showRepoDetails(repo: repo)
+        }
+        navigationController.pushViewController(controller, animated: true)
+    }
+
     private func showRepoDetails(repo: Repo) {
+        guard navigationController.transitionCoordinator == nil else { return }
         let coordinator = RepoDetailsCoordinator(
             navigationController: navigationController,
             repo: repo,
+            savedStore: savedStore,
             githubService: githubService,
             repositoryInsightsService: repositoryInsightsService
         )

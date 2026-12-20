@@ -104,6 +104,7 @@ final class RepoDetailsViewModel {
     }
 
     private let repo: Repo
+    private let savedStore: SavedRepositoriesStore
     private let service: GitHubServiceType
     private let insightsService: RepositoryInsightsServicing
     private let currentDate: () -> Date
@@ -112,11 +113,13 @@ final class RepoDetailsViewModel {
 
     init(
         repo: Repo,
+        savedStore: SavedRepositoriesStore = SavedRepositoriesStore(),
         service: GitHubServiceType = GitHubService(),
         insightsService: RepositoryInsightsServicing = UnavailableRepositoryInsightsService(),
         currentDate: @escaping () -> Date = Date.init
     ) {
         self.repo = repo
+        self.savedStore = savedStore
         self.service = service
         self.insightsService = insightsService
         self.currentDate = currentDate
@@ -387,8 +390,26 @@ final class RepoDetailsViewModel {
 
         return L10n.RepoDetails.avatarAccessibilityLabel(login: login)
     }
+}
 
-    private func makeRepoIdentifier() -> RepoIdentifier? {
+extension RepoDetailsViewModel {
+    var isSaved: Driver<Bool> {
+        savedStore.repositories
+            .map { [repo] items in items.contains { $0.id == repo.id } }
+            .distinctUntilChanged()
+    }
+
+    func toggleSaved() {
+        if savedStore.contains(id: repo.id) {
+            savedStore.remove(id: repo.id)
+        } else {
+            savedStore.save(SavedRepository(repo: repo))
+        }
+    }
+}
+
+private extension RepoDetailsViewModel {
+    func makeRepoIdentifier() -> RepoIdentifier? {
         if let owner = Self.normalized(repo.owner?.login),
            let name = Self.normalized(repo.name) {
             return RepoIdentifier(owner: owner, name: name)

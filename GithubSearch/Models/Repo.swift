@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct RepoOwner: Decodable, Equatable {
+struct RepoOwner: Codable, Equatable {
     let login: String
     let avatarUrl: URL?
 
@@ -17,7 +17,7 @@ struct RepoOwner: Decodable, Equatable {
     }
 }
 
-struct RepoLicense: Decodable, Equatable {
+struct RepoLicense: Codable, Equatable {
     let name: String
     let spdxId: String?
 

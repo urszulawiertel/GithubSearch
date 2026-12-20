@@ -15,6 +15,16 @@ enum AppLaunchEnvironment {
         static let repositoryInsightsProxyURL = "RepositoryInsightsProxyURL"
     }
 
+    static func makeSavedStore() -> SavedRepositoriesStore {
+        #if DEBUG
+        if let suite = ProcessInfo.processInfo.environment["UI_TEST_SAVED_SUITE"],
+           let defaults = UserDefaults(suiteName: suite) {
+            return SavedRepositoriesStore(defaults: defaults)
+        }
+        #endif
+        return SavedRepositoriesStore()
+    }
+
     static func makeGitHubService() -> GitHubServiceType {
         guard let scenario = UITestScenario(rawValue: ProcessInfo.processInfo.environment[Key.uiTestScenario] ?? "") else {
             return makeDefaultGitHubService()
@@ -59,6 +69,7 @@ enum AppLaunchEnvironment {
 private enum UITestScenario: String {
     case success
     case empty
+    case offline
 }
 
 private final class UITestGitHubService: GitHubServiceType {
@@ -94,20 +105,24 @@ private final class UITestGitHubService: GitHubServiceType {
                 ],
                 hasNextPage: false
             ))
+        case .offline:
+            return .error(URLError(.notConnectedToInternet))
         case .empty:
             return .just(RepoPage(repos: [], hasNextPage: false))
         }
     }
 
     func fetchLanguages(owner: String, repo: String, forceRefresh: Bool) -> Single<[RepositoryLanguage]> {
-        .just([
+        guard scenario != .offline else { return .error(URLError(.notConnectedToInternet)) }
+        return .just([
             RepositoryLanguage(name: "Swift", bytes: 900, percentage: 90),
             RepositoryLanguage(name: "Ruby", bytes: 100, percentage: 10)
         ])
     }
 
     func fetchReadme(owner: String, repo: String, forceRefresh: Bool) -> Single<RepositoryReadme?> {
-        .just(RepositoryReadme(text: """
+        guard scenario != .offline else { return .error(URLError(.notConnectedToInternet)) }
+        return .just(RepositoryReadme(text: """
         # iOS GitHub Search
 
         UI test repository detail preview.
@@ -117,7 +132,8 @@ private final class UITestGitHubService: GitHubServiceType {
     }
 
     func fetchLatestRelease(owner: String, repo: String) -> Single<RepositoryRelease?> {
-        .just(RepositoryRelease(
+        guard scenario != .offline else { return .error(URLError(.notConnectedToInternet)) }
+        return .just(RepositoryRelease(
             name: "Version 1.0",
             tagName: "v1.0",
             publishedAt: GitHubDateParser.date(from: "2026-04-05T10:00:00Z"),

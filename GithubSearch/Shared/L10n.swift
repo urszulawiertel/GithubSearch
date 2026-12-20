@@ -14,6 +14,13 @@ enum L10n {
         static let genericErrorMessage = tr("common.error.message.generic")
     }
 
+    enum Saved {
+        static let title = tr("saved.title")
+        static let empty = tr("saved.empty")
+        static let save = tr("saved.save")
+        static let remove = tr("saved.remove")
+    }
+
     enum Search {
         static let navigationTitle = tr("search.navigation.title")
         static let usernamePlaceholder = tr("search.username.placeholder")
