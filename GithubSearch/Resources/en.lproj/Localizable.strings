@@ -85,3 +85,6 @@
 "saved.empty" = "No saved repositories yet. Tap the bookmark in repository details to save one.";
 "saved.save" = "Save repository";
 "saved.remove" = "Remove from saved repositories";
+
+"saved.sort.recent" = "Recently saved";
+"saved.sort.name" = "Name";
