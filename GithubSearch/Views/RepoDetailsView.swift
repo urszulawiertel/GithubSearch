@@ -21,6 +21,7 @@ final class RepoDetailsView: UIView {
     let refreshControl = UIRefreshControl()
     let avatarImageView = UIImageView()
     let openOnGitHubButton = UIButton(type: .system)
+    let copyCloneURLButton = UIButton(type: .system)
     let repositoryInsightsView = RepositoryInsightsView()
 
     var onTopicSelected: ((String) -> Void)? {
@@ -163,6 +164,7 @@ private extension RepoDetailsView {
         contentStackView.addArrangedSubview(releaseView)
         contentStackView.addArrangedSubview(repositoryInsightsView)
         contentStackView.addArrangedSubview(openOnGitHubButton)
+        contentStackView.addArrangedSubview(copyCloneURLButton)
     }
 
     private func setupLayout() {
@@ -257,6 +259,14 @@ private extension RepoDetailsView {
         metadataStackView.axis = .vertical
         metadataStackView.alignment = .fill
         metadataStackView.spacing = 10
+
+        copyCloneURLButton.setTitle(L10n.RepoDetails.copyCloneURL, for: .normal)
+        copyCloneURLButton.accessibilityIdentifier = "repoDetails.copyCloneURL"
+        copyCloneURLButton.titleLabel?.font = .preferredFont(forTextStyle: .body)
+        copyCloneURLButton.titleLabel?.adjustsFontForContentSizeCategory = true
+        copyCloneURLButton.snp.makeConstraints {
+            $0.height.greaterThanOrEqualTo(44)
+        }
 
         var configuration = UIButton.Configuration.filled()
         configuration.cornerStyle = .medium

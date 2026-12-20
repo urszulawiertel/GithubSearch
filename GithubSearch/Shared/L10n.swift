@@ -69,6 +69,8 @@ enum L10n {
         static let sectionErrorMessage = tr("repo.details.section.error")
         static let updatedToday = tr("repo.details.updated.today")
         static let openButtonTitle = tr("repo.details.open.button.title")
+        static let copyCloneURL = tr("repo.details.clone.copy")
+        static let cloneURLCopied = tr("repo.details.clone.copied")
         static let shareButtonTitle = tr("repo.details.share.button.title")
         static let openButtonHint = tr("repo.details.open.button.hint")
         static let avatarAccessibilityFallback = tr("repo.details.avatar.accessibility.fallback")

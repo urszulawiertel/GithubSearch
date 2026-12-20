@@ -464,6 +464,13 @@ extension RepoDetailsViewModelTests {
         XCTAssertNil(RepoDetailsCoordinator.topicURL(for: String(repeating: "a", count: 51)))
     }
 
+    func test_cloneURL_appendsGitExtensionToRepositoryURL() throws {
+        let url = try XCTUnwrap(URL(string: "https://github.com/owner/repo"))
+        let viewModel = RepoDetailsViewModel(repo: .mock(htmlUrl: url), service: GitHubServiceMock())
+
+        XCTAssertEqual(viewModel.cloneURL.absoluteString, "https://github.com/owner/repo.git")
+    }
+
     func test_repositoryURL_exposesSelectedRepositoryURLForSharing() throws {
         let url = try XCTUnwrap(URL(string: "https://github.com/owner/repo"))
         let viewModel = RepoDetailsViewModel(repo: .mock(htmlUrl: url), service: GitHubServiceMock())

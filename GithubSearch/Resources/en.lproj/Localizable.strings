@@ -94,3 +94,6 @@
 
 "saved.search.placeholder" = "Search name, language or description";
 "saved.search.no_matches" = "No saved repositories match your search.";
+
+"repo.details.clone.copy" = "Copy HTTPS clone URL";
+"repo.details.clone.copied" = "Clone URL copied";
