@@ -129,6 +129,15 @@ final class RepoDetailsViewController: UIViewController {
             })
             .disposed(by: disposeBag)
 
+        detailsView.copyCloneURLButton.rx.tap
+            .subscribe(onNext: { [weak self] in
+                guard let self else { return }
+                UIPasteboard.general.url = self.viewModel.cloneURL
+                self.detailsView.copyCloneURLButton.setTitle(L10n.RepoDetails.cloneURLCopied, for: .normal)
+                UIAccessibility.post(notification: .announcement, argument: L10n.RepoDetails.cloneURLCopied)
+            })
+            .disposed(by: disposeBag)
+
         detailsView.onTopicSelected = { [weak self] topic in
             self?.topicSelectedRelay.accept(topic)
         }
