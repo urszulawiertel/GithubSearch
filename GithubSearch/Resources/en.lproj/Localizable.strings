@@ -36,6 +36,8 @@
 "repo.details.languages.empty" = "No language data available.";
 "repo.details.readme.section.title" = "README Preview";
 "repo.details.readme.empty" = "No README is available for this repository.";
+"repo.details.readme.expand" = "Show full README";
+"repo.details.readme.collapse" = "Show less";
 "repo.details.release.section.title" = "Latest Release";
 "repo.details.release.published.title" = "Published";
 "repo.details.release.empty" = "No releases published yet.";

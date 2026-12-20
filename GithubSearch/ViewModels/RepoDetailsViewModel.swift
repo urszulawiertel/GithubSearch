@@ -86,6 +86,7 @@ final class RepoDetailsViewModel {
         let previewText: String?
         let message: String?
         let isError: Bool
+        var fullText: String? = nil
     }
 
     struct ReleaseSectionState: Equatable {
@@ -258,7 +259,7 @@ final class RepoDetailsViewModel {
                     return .empty()
                 }
 
-                return .loaded(preview)
+                return .loaded(preview, fullText: readme?.text)
             }
             .asObservable()
             .catchAndReturn(.failure())
@@ -456,8 +457,8 @@ private extension RepoDetailsViewModel.ReadmeSectionState {
         Self(isLoading: true, previewText: nil, message: nil, isError: false)
     }
 
-    static func loaded(_ preview: String) -> Self {
-        Self(isLoading: false, previewText: preview, message: nil, isError: false)
+    static func loaded(_ preview: String, fullText: String?) -> Self {
+        Self(isLoading: false, previewText: preview, message: nil, isError: false, fullText: fullText)
     }
 
     static func empty() -> Self {

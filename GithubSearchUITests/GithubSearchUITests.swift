@@ -69,6 +69,31 @@ final class GithubSearchUITests: XCTestCase {
         XCTAssertEqual(openOnGitHubButton.label, "Open in browser")
     }
 
+    func testReadmeCanExpandAndCollapse() {
+        let app = launchApp(for: .success)
+        let field = app.searchFields[AccessibilityID.searchField]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("octocat")
+        let result = app.cells[AccessibilityID.firstResultCell]
+        XCTAssertTrue(result.waitForExistence(timeout: 5))
+        result.tap()
+
+        let button = app.buttons["repoDetails.expandReadme"]
+        let preview = app.staticTexts["repoDetails.readmePreviewLabel"]
+        let scroll = app.scrollViews.firstMatch
+        for _ in 0..<8 where !button.isHittable { scroll.swipeUp() }
+        XCTAssertTrue(button.isHittable)
+        XCTAssertFalse(preview.label.contains("Full README final paragraph."))
+        button.tap()
+        XCTAssertEqual(button.label, "Show less")
+        XCTAssertTrue(preview.label.contains("Full README final paragraph."))
+        for _ in 0..<8 where !button.isHittable { scroll.swipeUp() }
+        button.tap()
+        XCTAssertEqual(button.label, "Show full README")
+        XCTAssertFalse(preview.label.contains("Full README final paragraph."))
+    }
+
     func testSearchingUsernameWithNoRepositoriesShowsEmptyState() throws {
         let app = launchApp(for: .empty)
 
@@ -113,6 +138,11 @@ final class GithubSearchUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts[AccessibilityID.detailsTitleLabel].label, "ios-github-search")
         XCTAssertEqual(app.staticTexts[AccessibilityID.detailsSubtitleLabel].label, "octocat/ios-github-search")
         XCTAssertEqual(app.staticTexts["repoDetails.forksValueLabel"].label, "7")
+        let scroll = app.scrollViews.firstMatch
+        let message = app.staticTexts["repoDetails.readmeMessageLabel"]
+        for _ in 0..<8 where !message.isHittable { scroll.swipeUp() }
+        XCTAssertTrue(message.exists)
+        XCTAssertFalse(app.buttons["repoDetails.expandReadme"].exists)
         bookmark.tap()
         XCTAssertEqual(bookmark.label, "Save repository")
 
