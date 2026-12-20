@@ -1,0 +1,90 @@
+import UIKit
+import SnapKit
+import RxSwift
+import RxCocoa
+
+final class SavedRepositoriesViewController: UIViewController {
+    var onRepoSelected: ((Repo) -> Void)?
+
+    private let cellIdentifier = "SavedRepository"
+    private let viewModel: SavedRepositoriesViewModel
+    private let disposeBag = DisposeBag()
+    private let tableView = UITableView()
+    private let emptyLabel = UILabel()
+
+    init(viewModel: SavedRepositoriesViewModel) {
+        self.viewModel = viewModel
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) is not supported")
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        title = L10n.Saved.title
+        view.backgroundColor = .systemBackground
+        tableView.register(UITableViewCell.self, forCellReuseIdentifier: cellIdentifier)
+        view.addSubview(tableView)
+        tableView.snp.makeConstraints { $0.edges.equalToSuperview() }
+
+        emptyLabel.text = L10n.Saved.empty
+        emptyLabel.accessibilityIdentifier = "saved.empty"
+        emptyLabel.font = .preferredFont(forTextStyle: .body)
+        emptyLabel.adjustsFontForContentSizeCategory = true
+        emptyLabel.textColor = .secondaryLabel
+        emptyLabel.textAlignment = .center
+        emptyLabel.numberOfLines = 0
+        view.addSubview(emptyLabel)
+        emptyLabel.snp.makeConstraints {
+            $0.centerY.equalTo(view.safeAreaLayoutGuide)
+            $0.horizontalEdges.equalTo(view.safeAreaLayoutGuide).inset(32)
+        }
+
+        setupBindings()
+    }
+
+    private func setupBindings() {
+        let rows = viewModel.rows
+        rows.map(\.isEmpty)
+            .distinctUntilChanged()
+            .drive(onNext: { [weak self] isEmpty in
+                self?.tableView.isHidden = isEmpty
+                self?.emptyLabel.isHidden = !isEmpty
+            })
+            .disposed(by: disposeBag)
+
+        rows.drive(tableView.rx.items(cellIdentifier: cellIdentifier)) { _, row, cell in
+            var content = cell.defaultContentConfiguration()
+            content.text = row.title
+            content.textProperties.font = .preferredFont(forTextStyle: .headline)
+            content.textProperties.numberOfLines = 0
+            content.secondaryText = row.subtitle
+            content.secondaryTextProperties.numberOfLines = 0
+            content.secondaryTextProperties.color = .secondaryLabel
+            cell.contentConfiguration = content
+            cell.accessoryType = .disclosureIndicator
+            cell.accessibilityIdentifier = "saved.repository.\(row.id)"
+        }
+        .disposed(by: disposeBag)
+
+        tableView.rx.modelSelected(SavedRepositoriesViewModel.Row.self)
+            .compactMap { $0.saved.repository }
+            .subscribe(onNext: { [weak self] repo in
+                guard let self else { return }
+                if let indexPath = self.tableView.indexPathForSelectedRow {
+                    self.tableView.deselectRow(at: indexPath, animated: true)
+                }
+                self.onRepoSelected?(repo)
+            })
+            .disposed(by: disposeBag)
+
+        tableView.rx.modelDeleted(SavedRepositoriesViewModel.Row.self)
+            .subscribe(onNext: { [weak self] row in
+                self?.viewModel.remove(id: row.id)
+            })
+            .disposed(by: disposeBag)
+    }
+}

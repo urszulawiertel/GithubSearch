@@ -80,3 +80,8 @@
 "github.error.user_not_found" = "We couldn't find that user.";
 "github.error.connectivity" = "You're offline right now. Check your internet connection and try again.";
 "github.error.rate_limited" = "Too many requests. Please try again later.";
+
+"saved.title" = "Saved Repositories";
+"saved.empty" = "No saved repositories yet. Tap the bookmark in repository details to save one.";
+"saved.save" = "Save repository";
+"saved.remove" = "Remove from saved repositories";

@@ -45,6 +45,7 @@ final class RepoDetailsViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
 
+        setupSaveButton()
         setAvatarPlaceholder()
         setupBindings()
         loadDetails(forceRefresh: false)
@@ -71,6 +72,24 @@ final class RepoDetailsViewController: UIViewController {
     }
 
     // MARK: - Setup
+
+    private func setupSaveButton() {
+        let button = UIBarButtonItem()
+        button.accessibilityIdentifier = "repoDetails.toggleSaved"
+        navigationItem.rightBarButtonItem = button
+        button.rx.tap
+            .subscribe(onNext: { [weak self] in
+                self?.viewModel.toggleSaved()
+            })
+            .disposed(by: disposeBag)
+
+        viewModel.isSaved
+            .drive(onNext: { [weak button] saved in
+                button?.image = UIImage(systemName: saved ? "bookmark.fill" : "bookmark")
+                button?.accessibilityLabel = saved ? L10n.Saved.remove : L10n.Saved.save
+            })
+            .disposed(by: disposeBag)
+    }
 
     private func setupBindings() {
         let input = RepoDetailsViewModel.Input(

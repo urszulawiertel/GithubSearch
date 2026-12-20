@@ -25,6 +25,7 @@ final class GithubSearchUITests: XCTestCase {
     private enum UITestScenario: String {
         case success
         case empty
+        case offline
     }
 
     override func setUpWithError() throws {
@@ -85,6 +86,66 @@ final class GithubSearchUITests: XCTestCase {
         XCTAssertEqual(emptyStateLabel.label, "No public repositories found")
 
         XCTAssertFalse(app.cells[AccessibilityID.firstResultCell].exists)
+    }
+
+    func testSavedRepositorySurvivesRelaunchAndCanBeRemoved() {
+        let app = openSavedListAfterRelaunch(scenario: .empty)
+        let row = app.cells["saved.repository.101"]
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertTrue(row.staticTexts["octocat/ios-github-search"].exists)
+        row.swipeLeft()
+        let delete = app.tables.buttons.firstMatch
+        if delete.exists {
+            delete.tap()
+        }
+        XCTAssertTrue(app.staticTexts["saved.empty"].waitForExistence(timeout: 5))
+    }
+
+    func testOfflineSavedDetailsRemovalUpdatesListOnReturn() {
+        let app = openSavedListAfterRelaunch(scenario: .offline)
+        let row = app.cells["saved.repository.101"]
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.tap()
+
+        let bookmark = app.buttons["repoDetails.toggleSaved"]
+        XCTAssertTrue(bookmark.waitForExistence(timeout: 5))
+        XCTAssertEqual(bookmark.label, "Remove from saved repositories")
+        XCTAssertEqual(app.staticTexts[AccessibilityID.detailsTitleLabel].label, "ios-github-search")
+        XCTAssertEqual(app.staticTexts[AccessibilityID.detailsSubtitleLabel].label, "octocat/ios-github-search")
+        XCTAssertEqual(app.staticTexts["repoDetails.forksValueLabel"].label, "7")
+        bookmark.tap()
+        XCTAssertEqual(bookmark.label, "Save repository")
+
+        app.navigationBars.buttons["BackButton"].tap()
+        XCTAssertTrue(app.staticTexts["saved.empty"].waitForExistence(timeout: 5))
+        XCTAssertFalse(row.exists)
+    }
+
+    private func openSavedListAfterRelaunch(scenario: UITestScenario) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchEnvironment["UI_TEST_SCENARIO"] = UITestScenario.success.rawValue
+        app.launchEnvironment["UI_TEST_SAVED_SUITE"] = "UITests.\(UUID().uuidString)"
+        app.launch()
+
+        let field = app.searchFields[AccessibilityID.searchField]
+        field.tap()
+        field.typeText("octocat")
+        let result = app.cells[AccessibilityID.firstResultCell]
+        XCTAssertTrue(result.waitForExistence(timeout: 5))
+        result.tap()
+        let bookmark = app.buttons["repoDetails.toggleSaved"]
+        XCTAssertTrue(bookmark.waitForExistence(timeout: 5))
+        bookmark.tap()
+        XCTAssertEqual(bookmark.label, "Remove from saved repositories")
+
+        app.terminate()
+        app.launchEnvironment["UI_TEST_SCENARIO"] = scenario.rawValue
+        app.launch()
+        let saved = app.buttons["search.saved"]
+        XCTAssertTrue(saved.waitForExistence(timeout: 5))
+        XCTAssertEqual(saved.label, "Saved Repositories")
+        saved.tap()
+        return app
     }
 
     func testLaunchPerformance() throws {
