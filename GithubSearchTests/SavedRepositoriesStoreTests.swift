@@ -115,6 +115,26 @@ final class SavedRepositoriesStoreTests: XCTestCase {
         XCTAssertEqual(snapshot(SavedRepositoriesStore(defaults: defaults)).map(\.id), [3, 2, 1])
     }
 
+    func testSortByStarsAppliesToFilteredRows() throws {
+        let store = SavedRepositoriesStore(defaults: try makeDefaults())
+        let low = try makeRepo(id: 1, name: "Alpha")
+        let high = Repo.mock(id: 2, name: "Beta", fullName: "owner/Beta", stargazersCount: 100)
+        store.save(SavedRepository(repo: high))
+        store.save(SavedRepository(repo: low))
+        let list = SavedRepositoriesViewModel(store: store)
+        var ids: [Int] = []
+        let subscription = list.rows.drive(onNext: { ids = $0.map(\.id) })
+        defer { subscription.dispose() }
+
+        XCTAssertEqual(ids, [1, 2])
+        list.setSort(.stars)
+        XCTAssertEqual(ids, [2, 1])
+        list.setQuery("owner/")
+        XCTAssertEqual(ids, [2, 1])
+        list.setQuery("alpha")
+        XCTAssertEqual(ids, [1])
+    }
+
     func testSearchFiltersFullNamesAndRestoresSelectedSortWhenCleared() throws {
         let store = SavedRepositoriesStore(defaults: try makeDefaults())
         store.save(SavedRepository(repo: try makeRepo(id: 1, name: "Alpha")))

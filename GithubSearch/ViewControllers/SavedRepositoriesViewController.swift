@@ -58,7 +58,8 @@ final class SavedRepositoriesViewController: UIViewController {
     private func updateSortMenu(selected: SavedRepositoriesViewModel.Sort) {
         let options: [(SavedRepositoriesViewModel.Sort, String)] = [
             (.recentlySaved, L10n.Saved.sortRecent),
-            (.name, L10n.Saved.sortName)
+            (.name, L10n.Saved.sortName),
+            (.stars, L10n.Search.sortStars)
         ]
         sortButton.menu = UIMenu(children: options.map { sort, title in
             UIAction(title: title, state: sort == selected ? .on : .off) { [weak self] _ in
