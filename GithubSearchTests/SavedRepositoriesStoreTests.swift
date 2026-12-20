@@ -138,6 +138,22 @@ final class SavedRepositoriesStoreTests: XCTestCase {
         XCTAssertEqual(ids, [3, 2, 1])
     }
 
+    func testSearchMatchesLanguageAndDescription() throws {
+        let store = SavedRepositoriesStore(defaults: try makeDefaults())
+        store.save(SavedRepository(repo: try makeRepo(id: 1, name: "Alpha")))
+        let list = SavedRepositoriesViewModel(store: store)
+        var ids: [Int] = []
+        let subscription = list.rows.drive(onNext: { ids = $0.map(\.id) })
+        defer { subscription.dispose() }
+
+        list.setQuery(" swift ")
+        XCTAssertEqual(ids, [1])
+        list.setQuery("DESCRIPTION")
+        XCTAssertEqual(ids, [1])
+        list.setQuery("python")
+        XCTAssertTrue(ids.isEmpty)
+    }
+
     func testRemovePersistsAndKeepsOtherIDsWithSameName() throws {
         let defaults = try makeDefaults()
         let store = SavedRepositoriesStore(defaults: defaults)
