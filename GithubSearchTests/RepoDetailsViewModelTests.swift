@@ -324,6 +324,7 @@ final class RepoDetailsViewModelTests: XCTestCase {
         let state = try XCTUnwrap(observer.events.compactMap(\.value.element).last)
         XCTAssertEqual(state.languagesSection.message, L10n.RepoDetails.languagesEmptyMessage)
         XCTAssertEqual(state.readmeSection.message, L10n.RepoDetails.readmeEmptyMessage)
+        XCTAssertNil(state.readmeSection.fullText)
         XCTAssertEqual(state.releaseSection.message, L10n.RepoDetails.releaseEmptyMessage)
     }
 
@@ -426,6 +427,23 @@ final class RepoDetailsViewModelTests: XCTestCase {
 }
 
 extension RepoDetailsViewModelTests {
+    func test_readmeLoadingAndFailureHaveNoFullText() throws {
+        let service = GitHubServiceMock()
+        service.fetchReadmeHandler = { _, _, _ in .error(URLError(.notConnectedToInternet)) }
+        let viewModel = RepoDetailsViewModel(repo: .mock(), service: service)
+        let output = viewModel.transform(input: makeInput())
+        let observer = scheduler.createObserver(RepoDetailsViewModel.State.self)
+        output.state.drive(observer).disposed(by: disposeBag)
+
+        scheduler.start()
+
+        let states = observer.events.compactMap(\.value.element)
+        XCTAssertTrue(states.contains { $0.readmeSection.isLoading && $0.readmeSection.fullText == nil })
+        let final = try XCTUnwrap(states.last)
+        XCTAssertTrue(final.readmeSection.isError)
+        XCTAssertNil(final.readmeSection.fullText)
+    }
+
     func test_topicSelectionEmitsTopicAndBuildsGitHubTopicURL() throws {
         let viewModel = RepoDetailsViewModel(repo: .mock(), service: GitHubServiceMock())
         let selection = scheduler.createHotObservable([.next(10, "swift-ios")])

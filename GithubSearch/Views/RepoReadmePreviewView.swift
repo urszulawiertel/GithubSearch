@@ -78,6 +78,8 @@ private extension RepoReadmePreviewView {
         RepoDetailsSectionStyle.configureSkeletonStack(skeletonStackView, lineCount: 4)
         RepoDetailsSectionStyle.configureBodyLabel(previewLabel, identifier: "repoDetails.readmePreviewLabel")
         previewLabel.textColor = .secondaryLabel
+        expandButton.isHidden = true
+        expandButton.snp.makeConstraints { $0.height.greaterThanOrEqualTo(44) }
         expandButton.contentHorizontalAlignment = .leading
         expandButton.titleLabel?.font = .preferredFont(forTextStyle: .body)
         expandButton.titleLabel?.adjustsFontForContentSizeCategory = true

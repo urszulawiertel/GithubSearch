@@ -128,6 +128,8 @@ private final class UITestGitHubService: GitHubServiceType {
         UI test repository detail preview.
 
         This fixture keeps the detail screen deterministic during UI tests.
+
+        Full README final paragraph.
         """))
     }
 
