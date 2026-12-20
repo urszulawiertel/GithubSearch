@@ -6,6 +6,7 @@ final class SavedRepositoriesViewModel {
         case recentlySaved
         case name
         case stars
+        case updated
     }
 
     struct Row {
@@ -38,6 +39,12 @@ final class SavedRepositoriesViewModel {
             switch sort {
             case .recentlySaved:
                 sorted = matches
+            case .updated:
+                sorted = matches.sorted {
+                    guard let first = $0.updatedAt else { return false }
+                    guard let second = $1.updatedAt else { return true }
+                    return first > second
+                }
             case .stars:
                 sorted = matches.sorted {
                     $0.stargazersCount > $1.stargazersCount
