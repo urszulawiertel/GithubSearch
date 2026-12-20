@@ -22,6 +22,7 @@ final class RepoDetailsViewController: UIViewController {
     private let topicSelectedRelay = PublishRelay<String>()
     private let viewClosedRelay = PublishRelay<Void>()
     var onFinish: (() -> Void)?
+    var onTopicSelected: ((String) -> Void)?
 
     // MARK: - Init
 
@@ -158,9 +159,8 @@ final class RepoDetailsViewController: UIViewController {
             .disposed(by: disposeBag)
 
         output.topicSelected
-            .emit(onNext: { topic in
-                // TODO: Route this through the coordinator when topic search is added to the app.
-                _ = topic
+            .emit(onNext: { [weak self] topic in
+                self?.onTopicSelected?(topic)
             })
             .disposed(by: disposeBag)
     }

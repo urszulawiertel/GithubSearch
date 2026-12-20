@@ -425,6 +425,26 @@ final class RepoDetailsViewModelTests: XCTestCase {
 }
 
 extension RepoDetailsViewModelTests {
+    func test_topicSelectionEmitsTopicAndBuildsGitHubTopicURL() throws {
+        let viewModel = RepoDetailsViewModel(repo: .mock(), service: GitHubServiceMock())
+        let selection = scheduler.createHotObservable([.next(10, "swift-ios")])
+        let output = viewModel.transform(input: makeInput(
+            topicSelected: selection.asSignal(onErrorSignalWith: .empty())
+        ))
+        let observer = scheduler.createObserver(String.self)
+        output.topicSelected.emit(to: observer).disposed(by: disposeBag)
+
+        scheduler.start()
+
+        XCTAssertEqual(observer.events.compactMap(\.value.element), ["swift-ios"])
+        let url = try XCTUnwrap(RepoDetailsCoordinator.topicURL(for: "swift-ios"))
+        XCTAssertEqual(url.absoluteString, "https://github.com/topics/swift-ios")
+        XCTAssertNil(RepoDetailsCoordinator.topicURL(for: "../other"))
+        XCTAssertNil(RepoDetailsCoordinator.topicURL(for: ""))
+        XCTAssertNotNil(RepoDetailsCoordinator.topicURL(for: String(repeating: "a", count: 50)))
+        XCTAssertNil(RepoDetailsCoordinator.topicURL(for: String(repeating: "a", count: 51)))
+    }
+
     func test_repositoryURL_exposesSelectedRepositoryURLForSharing() throws {
         let url = try XCTUnwrap(URL(string: "https://github.com/owner/repo"))
         let viewModel = RepoDetailsViewModel(repo: .mock(htmlUrl: url), service: GitHubServiceMock())

@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import SafariServices
 
 final class RepoDetailsCoordinator: NavigationCoordinator {
 
@@ -40,6 +41,24 @@ final class RepoDetailsCoordinator: NavigationCoordinator {
         viewController.onFinish = { [weak self] in
             self?.onFinish?()
         }
+        viewController.onTopicSelected = { [weak self] topic in
+            self?.showTopic(topic)
+        }
         navigationController.pushViewController(viewController, animated: true)
+    }
+
+    static func topicURL(for topic: String) -> URL? {
+        let allowed = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyz0123456789-")
+        guard (1...50).contains(topic.count), topic.unicodeScalars.allSatisfy(allowed.contains) else {
+            return nil
+        }
+        return URL(string: "https://github.com/topics")?.appendingPathComponent(topic)
+    }
+
+    private func showTopic(_ topic: String) {
+        guard let url = Self.topicURL(for: topic),
+              navigationController.presentedViewController == nil else { return }
+        let controller = SFSafariViewController(url: url)
+        navigationController.present(controller, animated: true)
     }
 }
