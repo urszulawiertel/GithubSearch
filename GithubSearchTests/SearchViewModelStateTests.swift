@@ -27,6 +27,31 @@ final class SearchViewModelStateTests: XCTestCase {
         super.tearDown()
     }
 
+    func test_retryAfterFailure_repeatsCurrentSearchAndDisplaysResults() {
+        let service = GitHubServiceMock()
+        let repos = [Repo.mock(name: "Recovered")]
+        service.fetchReposHandler = { _, _, _, _ in
+            service.fetchReposCallCount == 1
+                ? .error(GitHubServiceError.connectivity)
+                : .just(RepoPage(repos: repos, hasNextPage: false))
+        }
+        let input = SearchViewModel.Input(
+            username: scheduler.createHotObservable([.next(10, "apple")]).asObservable(),
+            sortChanged: .empty(),
+            loadNextPage: .empty(),
+            retry: scheduler.createHotObservable([.next(600, ())]).asObservable()
+        )
+        let output = makeViewModel(service: service).transform(input: input)
+        let observer = scheduler.createObserver(SearchViewModel.SearchState.self)
+        output.state.asObservable().subscribe(observer).disposed(by: disposeBag)
+
+        scheduler.start()
+
+        XCTAssertEqual(service.fetchReposCallCount, 2)
+        XCTAssertEqual(observer.events.last?.value.element?.phase, .results)
+        XCTAssertEqual(observer.events.last?.value.element?.repos, repos)
+    }
+
     func test_userNotFoundError_producesUserNotFoundState() {
         let service = GitHubServiceMock()
         service.stubbedError = GitHubServiceError.userNotFound

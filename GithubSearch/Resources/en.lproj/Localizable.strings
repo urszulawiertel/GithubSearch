@@ -97,3 +97,5 @@
 
 "repo.details.clone.copy" = "Copy HTTPS clone URL";
 "repo.details.clone.copied" = "Clone URL copied";
+
+"common.button.retry" = "Retry";

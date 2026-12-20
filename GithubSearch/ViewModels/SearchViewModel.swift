@@ -57,6 +57,19 @@ final class SearchViewModel {
         let username: Observable<String>
         let sortChanged: Observable<SearchSort>
         let loadNextPage: Observable<Void>
+        let retry: Observable<Void>
+
+        init(
+            username: Observable<String>,
+            sortChanged: Observable<SearchSort>,
+            loadNextPage: Observable<Void>,
+            retry: Observable<Void> = .empty()
+        ) {
+            self.username = username
+            self.sortChanged = sortChanged
+            self.loadNextPage = loadNextPage
+            self.retry = retry
+        }
     }
 
     struct Output {
@@ -114,29 +127,24 @@ final class SearchViewModel {
             .compactMap { $0 }
             .distinctUntilChanged()
 
+        let retryInitial = input.retry
+            .withLatestFrom(stateRelay.asObservable())
+            .filter { $0.phase == .failure && !$0.query.isEmpty }
+            .map { SearchParameters(query: $0.query, sort: $0.selectedSort) }
+        let initialRequests = Observable.merge(requestParameters, retryInitial)
+
         let parameterActions = searchParameters
             .map(Action.parametersChanged)
-        let initialActions = requestParameters
-            .flatMapLatest { [service] parameters -> Observable<Action> in
-                let request = Observable.deferred {
-                    service.fetchRepos(
-                        username: parameters.query,
-                        page: 1,
-                        perPage: Constants.pageSize,
-                        sort: parameters.sort
-                    )
-                        .asObservable()
-                        .map { Action.initialLoaded(parameters: parameters, page: $0) }
-                        .catch { error in
-                            .just(Self.initialFailureAction(error: error, parameters: parameters))
-                        }
-                }
-                    .take(until: searchParameters.filter { $0 != parameters })
+        let initialActions = makeInitialActions(
+            requests: initialRequests,
+            searchParameters: searchParameters
+        )
 
-                return Observable.concat(.just(.initialRequested(parameters: parameters)), request)
-            }
-
-        let nextPageActions = input.loadNextPage
+        let retryNextPage = input.retry
+            .withLatestFrom(stateRelay.asObservable())
+            .filter { $0.phase == .results }
+            .map { _ in () }
+        let nextPageActions = Observable.merge(input.loadNextPage, retryNextPage)
             .withLatestFrom(stateRelay.asObservable())
             .filter { state in
                 !state.query.isEmpty && state.hasMorePages && !state.isLoadingNextPage
@@ -187,6 +195,31 @@ final class SearchViewModel {
             state: state,
             alertMessage: alertMessage
         )
+    }
+
+    private func makeInitialActions(
+        requests: Observable<SearchParameters>,
+        searchParameters: Observable<SearchParameters>
+    ) -> Observable<Action> {
+        requests
+            .flatMapLatest { [service] parameters -> Observable<Action> in
+                let request = Observable.deferred {
+                    service.fetchRepos(
+                        username: parameters.query,
+                        page: 1,
+                        perPage: Constants.pageSize,
+                        sort: parameters.sort
+                    )
+                        .asObservable()
+                        .map { Action.initialLoaded(parameters: parameters, page: $0) }
+                        .catch { error in
+                            .just(Self.initialFailureAction(error: error, parameters: parameters))
+                        }
+                }
+                    .take(until: searchParameters.filter { $0 != parameters })
+
+                return Observable.concat(.just(.initialRequested(parameters: parameters)), request)
+            }
     }
 
     private static var initialState: SearchState {

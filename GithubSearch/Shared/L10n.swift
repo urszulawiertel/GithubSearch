@@ -10,6 +10,7 @@ import Foundation
 enum L10n {
     enum Common {
         static let errorTitle = tr("common.error.title")
+        static let retryButton = tr("common.button.retry")
         static let okButton = tr("common.button.ok")
         static let genericErrorMessage = tr("common.error.message.generic")
     }
