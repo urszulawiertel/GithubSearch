@@ -25,6 +25,7 @@ final class SearchViewModel {
         var currentPage: Int
         var hasMorePages: Bool
         var isLoadingNextPage: Bool
+        var failedPage: Int? = nil
     }
 
     enum SearchPhase: Equatable {
@@ -142,9 +143,13 @@ final class SearchViewModel {
 
         let retryNextPage = input.retry
             .withLatestFrom(stateRelay.asObservable())
-            .filter { $0.phase == .results }
+            .filter { $0.failedPage != nil }
             .map { _ in () }
-        let nextPageActions = Observable.merge(input.loadNextPage, retryNextPage)
+        let scrollNextPage = input.loadNextPage
+            .withLatestFrom(stateRelay.asObservable())
+            .filter { $0.failedPage == nil }
+            .map { _ in () }
+        let nextPageActions = Observable.merge(scrollNextPage, retryNextPage)
             .withLatestFrom(stateRelay.asObservable())
             .filter { state in
                 !state.query.isEmpty && state.hasMorePages && !state.isLoadingNextPage
@@ -264,6 +269,7 @@ final class SearchViewModel {
         state.currentPage = 0
         state.hasMorePages = false
         state.isLoadingNextPage = false
+        state.failedPage = nil
         state.phase = parameters.query.isEmpty
             ? .prompt(Constants.promptMessage)
             : .idle
@@ -336,6 +342,7 @@ final class SearchViewModel {
             return state
         }
         state.isLoadingNextPage = true
+        state.failedPage = nil
 
         return state
     }
@@ -368,6 +375,7 @@ final class SearchViewModel {
         guard state.matches(parameters) else {
             return state
         }
+        state.failedPage = state.currentPage + 1
         state.isLoadingNextPage = false
 
         return state

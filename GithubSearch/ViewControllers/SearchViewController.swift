@@ -246,7 +246,9 @@ final class SearchViewController: UIViewController {
             message: message,
             preferredStyle: .alert
         )
-        alertController.addAction(UIAlertAction(title: L10n.Common.retryButton, style: .default) { _ in onRetry() })
+        alertController.addAction(UIAlertAction(title: L10n.Common.retryButton, style: .default) { [weak alertController] _ in
+            alertController?.dismiss(animated: true, completion: onRetry)
+        })
         alertController.addAction(UIAlertAction(title: L10n.Common.okButton, style: .cancel))
         present(alertController, animated: true)
     }

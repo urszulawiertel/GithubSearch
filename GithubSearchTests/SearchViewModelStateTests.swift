@@ -27,6 +27,56 @@ final class SearchViewModelStateTests: XCTestCase {
         super.tearDown()
     }
 
+    func test_retryFailedPage_repeatsOnlyFailedPageAndKeepsResults() {
+        let service = GitHubServiceMock()
+        let first = Repo.mock(id: 1)
+        let second = Repo.mock(id: 2)
+        service.fetchReposHandler = { _, page, _, _ in
+            if page == 1 { return .just(RepoPage(repos: [first], hasNextPage: true)) }
+            if service.fetchReposCallCount == 2 { return .error(GitHubServiceError.connectivity) }
+            return .just(RepoPage(repos: [second], hasNextPage: true))
+        }
+        let input = SearchViewModel.Input(
+            username: scheduler.createHotObservable([.next(10, "apple")]).asObservable(),
+            sortChanged: .empty(),
+            loadNextPage: scheduler.createHotObservable([.next(600, ()), .next(700, ())]).asObservable(),
+            retry: scheduler.createHotObservable([.next(800, ()), .next(900, ())]).asObservable()
+        )
+        let output = makeViewModel(service: service).transform(input: input)
+        let observer = scheduler.createObserver(SearchViewModel.SearchState.self)
+        output.state.asObservable().subscribe(observer).disposed(by: disposeBag)
+
+        scheduler.advanceTo(750)
+        XCTAssertEqual(service.requestedPages, [1, 2])
+        XCTAssertEqual(observer.events.last?.value.element?.repos, [first])
+        XCTAssertEqual(observer.events.last?.value.element?.failedPage, 2)
+
+        scheduler.start()
+        XCTAssertEqual(service.requestedPages, [1, 2, 2])
+        XCTAssertEqual(observer.events.last?.value.element?.repos, [first, second])
+        XCTAssertNil(observer.events.last?.value.element?.failedPage)
+    }
+
+    func test_retryAfterQueryChange_doesNotRequestAnotherPage() {
+        let service = GitHubServiceMock()
+        service.fetchReposHandler = { username, page, _, _ in
+            if username == "apple" && page == 2 { return .error(GitHubServiceError.connectivity) }
+            return .just(RepoPage(repos: [Repo.mock()], hasNextPage: true))
+        }
+        let input = SearchViewModel.Input(
+            username: scheduler.createHotObservable([.next(10, "apple"), .next(750, "microsoft")]).asObservable(),
+            sortChanged: .empty(),
+            loadNextPage: scheduler.createHotObservable([.next(600, ())]).asObservable(),
+            retry: scheduler.createHotObservable([.next(1_200, ())]).asObservable()
+        )
+        let output = makeViewModel(service: service).transform(input: input)
+        output.state.asObservable().subscribe().disposed(by: disposeBag)
+
+        scheduler.start()
+        XCTAssertEqual(service.requestedPages, [1, 2, 1])
+        XCTAssertEqual(service.lastUsername, "microsoft")
+    }
+
     func test_retryAfterFailure_repeatsCurrentSearchAndDisplaysResults() {
         let service = GitHubServiceMock()
         let repos = [Repo.mock(name: "Recovered")]
