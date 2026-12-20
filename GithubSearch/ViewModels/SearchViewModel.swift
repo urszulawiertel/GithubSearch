@@ -145,11 +145,7 @@ final class SearchViewModel {
             .withLatestFrom(stateRelay.asObservable())
             .filter { $0.failedPage != nil }
             .map { _ in () }
-        let scrollNextPage = input.loadNextPage
-            .withLatestFrom(stateRelay.asObservable())
-            .filter { $0.failedPage == nil }
-            .map { _ in () }
-        let nextPageActions = Observable.merge(scrollNextPage, retryNextPage)
+        let nextPageActions = Observable.merge(input.loadNextPage, retryNextPage)
             .withLatestFrom(stateRelay.asObservable())
             .filter { state in
                 !state.query.isEmpty && state.hasMorePages && !state.isLoadingNextPage

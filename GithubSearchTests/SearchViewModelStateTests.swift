@@ -39,7 +39,7 @@ final class SearchViewModelStateTests: XCTestCase {
         let input = SearchViewModel.Input(
             username: scheduler.createHotObservable([.next(10, "apple")]).asObservable(),
             sortChanged: .empty(),
-            loadNextPage: scheduler.createHotObservable([.next(600, ()), .next(700, ())]).asObservable(),
+            loadNextPage: scheduler.createHotObservable([.next(600, ())]).asObservable(),
             retry: scheduler.createHotObservable([.next(800, ()), .next(900, ())]).asObservable()
         )
         let output = makeViewModel(service: service).transform(input: input)
@@ -55,6 +55,25 @@ final class SearchViewModelStateTests: XCTestCase {
         XCTAssertEqual(service.requestedPages, [1, 2, 2])
         XCTAssertEqual(observer.events.last?.value.element?.repos, [first, second])
         XCTAssertNil(observer.events.last?.value.element?.failedPage)
+    }
+
+    func test_scrollRecoveryAfterPageFailure_makesRetryInert() {
+        let service = GitHubServiceMock()
+        service.fetchReposHandler = { _, page, _, _ in
+            if page == 2 && service.fetchReposCallCount == 2 { return .error(GitHubServiceError.connectivity) }
+            return .just(RepoPage(repos: [Repo.mock(id: page)], hasNextPage: true))
+        }
+        let input = SearchViewModel.Input(
+            username: scheduler.createHotObservable([.next(10, "apple")]).asObservable(),
+            sortChanged: .empty(),
+            loadNextPage: scheduler.createHotObservable([.next(600, ()), .next(700, ())]).asObservable(),
+            retry: scheduler.createHotObservable([.next(800, ())]).asObservable()
+        )
+        let output = makeViewModel(service: service).transform(input: input)
+        output.state.asObservable().subscribe().disposed(by: disposeBag)
+
+        scheduler.start()
+        XCTAssertEqual(service.requestedPages, [1, 2, 2])
     }
 
     func test_retryAfterQueryChange_doesNotRequestAnotherPage() {
