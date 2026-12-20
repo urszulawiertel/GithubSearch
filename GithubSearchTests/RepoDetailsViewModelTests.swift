@@ -423,3 +423,12 @@ final class RepoDetailsViewModelTests: XCTestCase {
     }
 
 }
+
+extension RepoDetailsViewModelTests {
+    func test_repositoryURL_exposesSelectedRepositoryURLForSharing() throws {
+        let url = try XCTUnwrap(URL(string: "https://github.com/owner/repo"))
+        let viewModel = RepoDetailsViewModel(repo: .mock(htmlUrl: url), service: GitHubServiceMock())
+
+        XCTAssertEqual(viewModel.repositoryURL, url)
+    }
+}

@@ -393,6 +393,8 @@ final class RepoDetailsViewModel {
 }
 
 extension RepoDetailsViewModel {
+    var repositoryURL: URL { repo.htmlUrl }
+
     var isSaved: Driver<Bool> {
         savedStore.repositories
             .map { [repo] items in items.contains { $0.id == repo.id } }
