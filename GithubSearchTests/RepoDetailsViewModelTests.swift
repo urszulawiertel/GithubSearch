@@ -441,6 +441,8 @@ extension RepoDetailsViewModelTests {
         XCTAssertEqual(url.absoluteString, "https://github.com/topics/swift-ios")
         XCTAssertNil(RepoDetailsCoordinator.topicURL(for: "../other"))
         XCTAssertNil(RepoDetailsCoordinator.topicURL(for: ""))
+        XCTAssertNotNil(RepoDetailsCoordinator.topicURL(for: String(repeating: "a", count: 50)))
+        XCTAssertNil(RepoDetailsCoordinator.topicURL(for: String(repeating: "a", count: 51)))
     }
 
     func test_repositoryURL_exposesSelectedRepositoryURLForSharing() throws {

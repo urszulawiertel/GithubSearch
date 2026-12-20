@@ -49,7 +49,7 @@ final class RepoDetailsCoordinator: NavigationCoordinator {
 
     static func topicURL(for topic: String) -> URL? {
         let allowed = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyz0123456789-")
-        guard !topic.isEmpty, topic.unicodeScalars.allSatisfy(allowed.contains) else {
+        guard (1...50).contains(topic.count), topic.unicodeScalars.allSatisfy(allowed.contains) else {
             return nil
         }
         return URL(string: "https://github.com/topics")?.appendingPathComponent(topic)
