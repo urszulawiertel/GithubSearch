@@ -11,6 +11,7 @@ final class SavedRepositoriesViewController: UIViewController {
     private let disposeBag = DisposeBag()
     private let tableView = UITableView()
     private let emptyLabel = UILabel()
+    private let sortButton = UIBarButtonItem()
 
     init(viewModel: SavedRepositoriesViewModel) {
         self.viewModel = viewModel
@@ -25,6 +26,8 @@ final class SavedRepositoriesViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         title = L10n.Saved.title
+        sortButton.title = L10n.Search.sortButtonTitle
+        navigationItem.rightBarButtonItem = sortButton
         view.backgroundColor = .systemBackground
         tableView.register(UITableViewCell.self, forCellReuseIdentifier: cellIdentifier)
         view.addSubview(tableView)
@@ -46,7 +49,25 @@ final class SavedRepositoriesViewController: UIViewController {
         setupBindings()
     }
 
+    private func updateSortMenu(selected: SavedRepositoriesViewModel.Sort) {
+        let options: [(SavedRepositoriesViewModel.Sort, String)] = [
+            (.recentlySaved, L10n.Saved.sortRecent),
+            (.name, L10n.Saved.sortName)
+        ]
+        sortButton.menu = UIMenu(children: options.map { sort, title in
+            UIAction(title: title, state: sort == selected ? .on : .off) { [weak self] _ in
+                self?.viewModel.setSort(sort)
+            }
+        })
+    }
+
     private func setupBindings() {
+        viewModel.selectedSort
+            .drive(onNext: { [weak self] sort in
+                self?.updateSortMenu(selected: sort)
+            })
+            .disposed(by: disposeBag)
+
         let rows = viewModel.rows
         rows.map(\.isEmpty)
             .distinctUntilChanged()
