@@ -115,6 +115,25 @@ final class SavedRepositoriesStoreTests: XCTestCase {
         XCTAssertEqual(snapshot(SavedRepositoriesStore(defaults: defaults)).map(\.id), [3, 2, 1])
     }
 
+    func testSortByUpdateDatePlacesUnknownDatesLast() throws {
+        let store = SavedRepositoriesStore(defaults: try makeDefaults())
+        let old = Repo.mock(id: 1, name: "Old", updatedAt: Date(timeIntervalSince1970: 10))
+        let new = Repo.mock(id: 2, name: "New", updatedAt: Date(timeIntervalSince1970: 20))
+        let unknown = Repo.mock(id: 3, name: "Unknown")
+        for repo in [new, old, unknown] {
+            store.save(SavedRepository(repo: repo))
+        }
+        let list = SavedRepositoriesViewModel(store: store)
+        var ids: [Int] = []
+        let subscription = list.rows.drive(onNext: { ids = $0.map(\.id) })
+        defer { subscription.dispose() }
+
+        list.setSort(.updated)
+        XCTAssertEqual(ids, [2, 1, 3])
+        list.setQuery("owner/")
+        XCTAssertEqual(ids, [2, 1, 3])
+    }
+
     func testSortByStarsAppliesToFilteredRows() throws {
         let store = SavedRepositoriesStore(defaults: try makeDefaults())
         let low = try makeRepo(id: 1, name: "Alpha")
