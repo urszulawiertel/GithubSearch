@@ -20,6 +20,7 @@ enum L10n {
         static let empty = tr("saved.empty")
         static let save = tr("saved.save")
         static let remove = tr("saved.remove")
+        static let shareList = tr("saved.share.list")
         static let searchPlaceholder = tr("saved.search.placeholder")
         static let noMatches = tr("saved.search.no_matches")
         static let sortRecent = tr("saved.sort.recent")

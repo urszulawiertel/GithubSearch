@@ -105,3 +105,5 @@
 
 "repo.details.release.notes.expand" = "Show full release notes";
 "repo.details.release.notes.collapse" = "Show less";
+
+"saved.share.list" = "Share visible repositories";

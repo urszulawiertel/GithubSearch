@@ -63,6 +63,11 @@ final class SavedRepositoriesViewModel {
         }
     }
 
+    func shareText(for rows: [Row]) -> String? {
+        let urls = rows.compactMap { $0.saved.repository?.htmlUrl.absoluteString }
+        return urls.isEmpty ? nil : urls.joined(separator: "\n")
+    }
+
     func setSort(_ sort: Sort) {
         self.sort.accept(sort)
     }

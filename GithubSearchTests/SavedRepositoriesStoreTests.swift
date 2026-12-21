@@ -319,3 +319,20 @@ final class SavedRepositoriesStoreTests: XCTestCase {
         )
     }
 }
+
+extension SavedRepositoriesStoreTests {
+    func testShareTextUsesVisibleOrderAndOmitsEmptyLists() throws {
+        let defaults = try makeDefaults()
+        let viewModel = SavedRepositoriesViewModel(store: SavedRepositoriesStore(defaults: defaults))
+        let first = SavedRepository(repo: try makeRepo())
+        let secondURL = try XCTUnwrap(URL(string: "https://github.com/owner/second"))
+        let second = SavedRepository(repo: Repo.mock(id: 2, fullName: "owner/second", htmlUrl: secondURL))
+        let rows = [
+            SavedRepositoriesViewModel.Row(saved: second, subtitle: ""),
+            SavedRepositoriesViewModel.Row(saved: first, subtitle: "")
+        ]
+
+        XCTAssertNil(viewModel.shareText(for: []))
+        XCTAssertEqual(viewModel.shareText(for: rows), "\(secondURL.absoluteString)\n\(try XCTUnwrap(first.repository?.htmlUrl.absoluteString))")
+    }
+}
