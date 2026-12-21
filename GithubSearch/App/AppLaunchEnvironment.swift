@@ -100,7 +100,7 @@ private final class UITestGitHubService: GitHubServiceType {
                         topics: ["ios", "github-api"],
                         defaultBranch: "main",
                         license: RepoLicense(name: "MIT License", spdxId: "MIT"),
-                        owner: nil
+                        owner: RepoOwner(login: username, avatarUrl: nil)
                     )
                 ],
                 hasNextPage: false
