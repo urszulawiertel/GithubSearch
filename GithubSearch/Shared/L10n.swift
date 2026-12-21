@@ -35,6 +35,7 @@ enum L10n {
         static let userNotFoundTitle = tr("search.user_not_found.title")
         static let userNotFoundDescription = tr("search.user_not_found.description")
         static let recentSearches = tr("search.recent.title")
+        static let removeRecentSearch = tr("search.recent.remove")
         static let clearRecentSearches = tr("search.recent.clear")
         static let sortButtonTitle = tr("search.sort.button.title")
         static let sortBestMatch = tr("search.sort.best_match")

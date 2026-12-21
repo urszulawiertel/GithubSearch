@@ -287,7 +287,12 @@ final class SearchViewController: UIViewController {
         let clear = UIAction(title: L10n.Search.clearRecentSearches, attributes: .destructive) { [weak self] _ in
             self?.viewModel.clearRecentSearches()
         }
-        recentSearchButton.menu = UIMenu(title: L10n.Search.recentSearches, children: searches + [clear])
+        let remove = UIMenu(title: L10n.Search.removeRecentSearch, children: usernames.map { username in
+            UIAction(title: username, attributes: .destructive) { [weak self] _ in
+                self?.viewModel.removeRecentSearch(username)
+            }
+        })
+        recentSearchButton.menu = UIMenu(title: L10n.Search.recentSearches, children: searches + [remove, clear])
     }
 
     private func makeSortMenu(selectedSort: SearchSort) -> UIMenu {
