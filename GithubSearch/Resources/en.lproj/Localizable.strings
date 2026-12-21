@@ -102,3 +102,6 @@
 
 "search.recent.title" = "Recent searches";
 "search.recent.clear" = "Clear history";
+
+"repo.details.release.notes.expand" = "Show full release notes";
+"repo.details.release.notes.collapse" = "Show less";

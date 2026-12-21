@@ -96,6 +96,7 @@ final class RepoDetailsViewModel {
         let notesPreviewText: String?
         let message: String?
         let isError: Bool
+        var fullNotesText: String? = nil
     }
 
     struct Output {
@@ -280,10 +281,13 @@ final class RepoDetailsViewModel {
                     return .empty()
                 }
 
+                let preview = RepoDetailsReadmeFormatter.preview(from: release.body)
+                let fullNotes = Self.normalized(release.body)
                 return .loaded(
                     title: Self.releaseTitle(for: release),
                     published: RepoDetailsDateFormatter.exactDate(release.publishedAt) ?? Constants.metadataFallback,
-                    notesPreview: RepoDetailsReadmeFormatter.preview(from: release.body)
+                    notesPreview: preview,
+                    fullNotes: fullNotes == preview || preview == nil ? nil : fullNotes
                 )
             }
             .asObservable()
@@ -476,8 +480,11 @@ private extension RepoDetailsViewModel.ReleaseSectionState {
         Self(isLoading: true, titleText: nil, publishedText: nil, notesPreviewText: nil, message: nil, isError: false)
     }
 
-    static func loaded(title: String, published: String, notesPreview: String?) -> Self {
-        Self(isLoading: false, titleText: title, publishedText: published, notesPreviewText: notesPreview, message: nil, isError: false)
+    static func loaded(title: String, published: String, notesPreview: String?, fullNotes: String?) -> Self {
+        Self(
+            isLoading: false, titleText: title, publishedText: published,
+            notesPreviewText: notesPreview, message: nil, isError: false, fullNotesText: fullNotes
+        )
     }
 
     static func empty() -> Self {

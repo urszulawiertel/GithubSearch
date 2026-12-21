@@ -478,3 +478,23 @@ extension RepoDetailsViewModelTests {
         XCTAssertEqual(viewModel.repositoryURL, url)
     }
 }
+
+extension RepoDetailsViewModelTests {
+    func test_releaseNotes_exposesFullTextBeyondPreview() throws {
+        let service = GitHubServiceMock()
+        let notes = "First paragraph.\n\nSecond paragraph.\n\nThird paragraph.\n\nFinal changes."
+        service.fetchLatestReleaseHandler = { _, _ in
+            .just(RepositoryRelease(name: "Version 1", tagName: "v1", publishedAt: nil, body: notes))
+        }
+        let viewModel = RepoDetailsViewModel(repo: .mock(), service: service)
+        let output = viewModel.transform(input: makeInput())
+        let observer = scheduler.createObserver(RepoDetailsViewModel.State.self)
+        output.state.drive(observer).disposed(by: disposeBag)
+
+        scheduler.start()
+
+        let state = try XCTUnwrap(observer.events.compactMap(\.value.element).last)
+        XCTAssertFalse(state.releaseSection.notesPreviewText?.contains("Final changes.") ?? true)
+        XCTAssertEqual(state.releaseSection.fullNotesText, notes)
+    }
+}

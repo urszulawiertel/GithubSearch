@@ -66,6 +66,8 @@ enum L10n {
         static let expandReadme = tr("repo.details.readme.expand")
         static let collapseReadme = tr("repo.details.readme.collapse")
         static let releaseSectionTitle = tr("repo.details.release.section.title")
+        static let expandReleaseNotes = tr("repo.details.release.notes.expand")
+        static let collapseReleaseNotes = tr("repo.details.release.notes.collapse")
         static let releasePublishedTitle = tr("repo.details.release.published.title")
         static let releaseEmptyMessage = tr("repo.details.release.empty")
         static let sectionLoadingMessage = tr("repo.details.section.loading")
