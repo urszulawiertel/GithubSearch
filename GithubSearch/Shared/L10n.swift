@@ -26,6 +26,7 @@ enum L10n {
         static let sortRecent = tr("saved.sort.recent")
         static let sortName = tr("saved.sort.name")
         static let sortLanguage = tr("saved.sort.language")
+        static let sortForks = tr("saved.sort.forks")
     }
 
     enum Search {

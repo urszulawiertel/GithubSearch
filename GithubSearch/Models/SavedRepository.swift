@@ -10,7 +10,7 @@ struct SavedRepository: Codable, Equatable {
     // Older bookmarks contain only the fields needed by the list.
     private let name: String?
     private let htmlUrl: URL?
-    private let forksCount: Int?
+    let forksCount: Int?
     private let openIssuesCount: Int?
     private let watchersCount: Int?
     let updatedAt: Date?

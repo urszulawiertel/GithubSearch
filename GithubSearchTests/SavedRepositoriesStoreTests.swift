@@ -396,3 +396,28 @@ extension SavedRepositoriesStoreTests {
         XCTAssertEqual(ids, [2, 1])
     }
 }
+
+extension SavedRepositoriesStoreTests {
+    func testSortByForksPlacesLegacyUnknownCountsLast() throws {
+        let defaults = try makeDefaults()
+        defaults.set(Data("""
+        [
+            {"id":1,"fullName":"owner/one","stargazersCount":0,"forksCount":2},
+            {"id":2,"fullName":"owner/two","stargazersCount":0},
+            {"id":3,"fullName":"owner/three","stargazersCount":0,"forksCount":10},
+            {"id":4,"fullName":"owner/four","stargazersCount":0,"forksCount":0},
+            {"id":5,"fullName":"owner/alpha","stargazersCount":0,"forksCount":2},
+            {"id":6,"fullName":"owner/absent","stargazersCount":0}
+        ]
+        """.utf8), forKey: storageKey)
+        let list = SavedRepositoriesViewModel(store: SavedRepositoriesStore(defaults: defaults))
+        var ids: [Int] = []
+        let subscription = list.rows.drive(onNext: { ids = $0.map(\.id) })
+        defer { subscription.dispose() }
+
+        list.setSort(.forks)
+        XCTAssertEqual(ids, [3, 5, 1, 4, 6, 2])
+        list.setQuery("owner/one")
+        XCTAssertEqual(ids, [1])
+    }
+}

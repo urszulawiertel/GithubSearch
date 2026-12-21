@@ -114,3 +114,5 @@
 "search.recent.remove" = "Remove a recent search";
 
 "saved.sort.language" = "Language";
+
+"saved.sort.forks" = "Forks";
