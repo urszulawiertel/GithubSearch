@@ -33,6 +33,8 @@ enum L10n {
         static let emptyMessage = tr("search.empty.message")
         static let userNotFoundTitle = tr("search.user_not_found.title")
         static let userNotFoundDescription = tr("search.user_not_found.description")
+        static let recentSearches = tr("search.recent.title")
+        static let clearRecentSearches = tr("search.recent.clear")
         static let sortButtonTitle = tr("search.sort.button.title")
         static let sortBestMatch = tr("search.sort.best_match")
         static let sortStars = tr("search.sort.stars")

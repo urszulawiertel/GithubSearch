@@ -76,18 +76,22 @@ final class SearchViewModel {
     struct Output {
         let state: Driver<SearchState>
         let alertMessage: Signal<String>
+        let recentSearches: Driver<[String]>
     }
 
     private let service: GitHubServiceType
+    private let recentSearchesStore: RecentSearchesStore
     private let scheduler: SchedulerType
     private let debounceInterval: RxTimeInterval
 
     init(
         service: GitHubServiceType = GitHubService(),
+        recentSearchesStore: RecentSearchesStore = RecentSearchesStore(),
         scheduler: SchedulerType = MainScheduler.instance,
         debounceInterval: RxTimeInterval = .milliseconds(500)
     ) {
         self.service = service
+        self.recentSearchesStore = recentSearchesStore
         self.scheduler = scheduler
         self.debounceInterval = debounceInterval
     }
@@ -172,6 +176,11 @@ final class SearchViewModel {
             }
 
         let actions = Observable.merge(parameterActions, initialActions, nextPageActions)
+            .do(onNext: { [recentSearchesStore] action in
+                if case let .initialLoaded(parameters, _) = action {
+                    recentSearchesStore.record(parameters.query)
+                }
+            })
             .share(replay: 1, scope: .whileConnected)
 
         let state = actions
@@ -194,8 +203,13 @@ final class SearchViewModel {
 
         return Output(
             state: state,
-            alertMessage: alertMessage
+            alertMessage: alertMessage,
+            recentSearches: recentSearchesStore.usernames
         )
+    }
+
+    func clearRecentSearches() {
+        recentSearchesStore.clear()
     }
 
     private func makeInitialActions(

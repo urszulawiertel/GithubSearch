@@ -27,6 +27,48 @@ final class SearchViewModelStateTests: XCTestCase {
         super.tearDown()
     }
 
+    func test_recentSearchesStore_keepsFiveUniqueNamesAndClearsPersistedHistory() throws {
+        let suite = "RecentSearchesStoreTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = RecentSearchesStore(defaults: defaults)
+        ["one", "two", "three", "four", "five", "six", " TWO ", ""].forEach(store.record)
+
+        let restored = RecentSearchesStore(defaults: defaults)
+        let observer = scheduler.createObserver([String].self)
+        restored.usernames.asObservable().subscribe(observer).disposed(by: disposeBag)
+        XCTAssertEqual(observer.events.last?.value.element, ["TWO", "six", "five", "four", "three"])
+
+        restored.clear()
+        XCTAssertEqual(observer.events.last?.value.element, [])
+        let cleared = RecentSearchesStore(defaults: defaults)
+        cleared.usernames.asObservable().subscribe(observer).disposed(by: disposeBag)
+        XCTAssertEqual(observer.events.last?.value.element, [])
+    }
+
+    func test_recentSearches_recordsOnlySuccessfulSearches() throws {
+        let suite = "RecentSearchesStoreTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let service = GitHubServiceMock()
+        service.fetchReposHandler = { username, _, _, _ in
+            username == "missing" ? .error(GitHubServiceError.userNotFound) : .just(RepoPage(repos: [], hasNextPage: false))
+        }
+        let viewModel = SearchViewModel(
+            service: service,
+            recentSearchesStore: RecentSearchesStore(defaults: defaults),
+            scheduler: scheduler,
+            debounceInterval: .milliseconds(400)
+        )
+        let output = viewModel.transform(input: makeInput(usernameEvents: [.next(10, "apple"), .next(600, "missing")]))
+        let observer = scheduler.createObserver([String].self)
+        output.state.asObservable().subscribe().disposed(by: disposeBag)
+        output.recentSearches.asObservable().subscribe(observer).disposed(by: disposeBag)
+
+        scheduler.start()
+        XCTAssertEqual(observer.events.last?.value.element, ["apple"])
+    }
+
     func test_retryFailedPage_repeatsOnlyFailedPageAndKeepsResults() {
         let service = GitHubServiceMock()
         let first = Repo.mock(id: 1)
