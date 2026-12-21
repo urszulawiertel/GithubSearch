@@ -32,6 +32,7 @@ final class RepoReadmePreviewView: UIView {
     }
 
     func render(_ state: RepoDetailsViewModel.ReadmeSectionState) {
+        isHidden = !state.isLoading && !state.isError && state.previewText == nil
         self.state = state
         if state.fullText == nil {
             isExpanded = false

@@ -10,9 +10,18 @@ Start only when the user explicitly invokes this workflow. Each invocation cover
 ## Author
 
 1. Verify the origin and GitHub write access. Fetch main, read AGENTS.md and the relevant project skills, and inspect current features, recent merged PRs and open work. Use an isolated worktree based on origin/main. Preserve the user's uncommitted changes.
-2. Choose a small improvement to an actual user journey. Confirm it is missing in the code and does not duplicate an open PR. Write down the user benefit and an observable acceptance criterion. Implement immediately. Keep CI, agent instructions, permissions and deployment outside the scope of a self-selected feature.
+2. Choose one improvement using the portfolio criteria below. Confirm it is missing or incomplete in the current code and does not duplicate open work. Write down the user benefit and an observable acceptance criterion. Implement it when there is a worthwhile candidate. Keep CI, permissions and deployment outside the scope of a self-selected feature.
 3. Implement and test the behavior using the existing UIKit, RxSwift and XCTest conventions. Push a dedicated feature branch and open one PR against main. Include the acceptance criterion, the changes and the actual test results. Keep track of the PR number and head commit. On retry, find the existing branch and PR before creating either.
 4. Delegate to a separate reviewer agent with the repository, PR number and acceptance criterion. Give it the reviewer instructions below. Let it examine the actual diff independently. If it finds a blocker or the feature breaks CI, fix it on the same branch and request review of the new commit. If independent review is unavailable, leave the PR open.
+
+## Portfolio selection
+
+- Start with a concrete user situation and inspect how the current screen handles it. Favor changes that can be demonstrated on a simulator in 30 seconds and reveal a product or technical decision worth discussing in an interview.
+- Show UIKit and RxSwift design through coherent behavior. Refining an existing screen is a complete feature.
+- Never restore copy actions removed at the user's request. Keep related improvements in one PR instead of splitting them by button, field or sort option.
+- When adding a screen action, explain why the user needs it at that location. If no worthwhile candidate remains, end the series even if usage remains.
+- For visual changes, capture comparable before and after simulator screenshots and attach them to the PR. Include the same representative states in both sets so the reviewer can assess the screen.
+- For sparse repository details, compare a complete repository, one without topics, languages and README, and one with a failed section request. Keep empty responses distinct from failures and account for open changes to the screen.
 
 ## Reviewer and merge
 

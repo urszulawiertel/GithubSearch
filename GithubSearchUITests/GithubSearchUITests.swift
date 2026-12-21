@@ -26,6 +26,8 @@ final class GithubSearchUITests: XCTestCase {
         case success
         case empty
         case offline
+        case detailsSparse
+        case detailsSectionFailure
     }
 
     override func setUpWithError() throws {
@@ -76,6 +78,53 @@ final class GithubSearchUITests: XCTestCase {
             "repoDetails.copyFullName"
         ] {
             XCTAssertFalse(app.buttons[identifier].exists)
+        }
+    }
+
+    func testCaptureRepositoryDetailStates() {
+        for scenario in [UITestScenario.success, .detailsSparse, .detailsSectionFailure] {
+            let app = launchApp(for: scenario)
+            let field = app.searchFields[AccessibilityID.searchField]
+            XCTAssertTrue(field.waitForExistence(timeout: 5))
+            field.tap()
+            field.typeText("octocat")
+            let result = app.cells[AccessibilityID.firstResultCell]
+            XCTAssertTrue(result.waitForExistence(timeout: 5))
+            result.tap()
+            XCTAssertTrue(app.staticTexts[AccessibilityID.detailsTitleLabel].waitForExistence(timeout: 5))
+
+            if scenario != .detailsSparse {
+                let scroll = app.scrollViews.firstMatch
+                let anchor = app.staticTexts["repoDetails.licenseValueLabel"]
+                XCTAssertTrue(anchor.exists)
+                for _ in 0..<4 {
+                    let height = scroll.frame.height
+                    let targetY = scroll.frame.minY + height * 0.25
+                    let distance = min(max(anchor.frame.midY - targetY, 0), height * 0.55)
+                    if distance < 8 { break }
+                    let start = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8))
+                    let end = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8 - distance / height))
+                    start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
+                }
+            }
+            let attachment = XCTAttachment(screenshot: app.screenshot())
+            attachment.name = "details-\(scenario.rawValue)"
+            attachment.lifetime = .keepAlways
+            add(attachment)
+            let emptySummary = app.staticTexts["repoDetails.supplementaryEmptyLabel"]
+            let readmeMessage = app.staticTexts["repoDetails.readmeMessageLabel"]
+            switch scenario {
+            case .detailsSparse:
+                XCTAssertTrue(emptySummary.exists)
+                XCTAssertFalse(readmeMessage.exists)
+            case .detailsSectionFailure:
+                XCTAssertFalse(emptySummary.exists)
+                XCTAssertEqual(readmeMessage.label, "Couldn't load this section. Pull down to retry.")
+            default:
+                XCTAssertFalse(emptySummary.exists)
+                XCTAssertTrue(app.staticTexts["repoDetails.readmePreviewLabel"].exists)
+            }
+            app.terminate()
         }
     }
 

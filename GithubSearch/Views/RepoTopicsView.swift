@@ -13,7 +13,6 @@ final class RepoTopicsView: UIView {
     private let contentStackView = UIStackView()
     private let titleLabel = UILabel()
     private let topicsStackView = UIStackView()
-    private let topicsMessageLabel = UILabel()
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -27,21 +26,14 @@ final class RepoTopicsView: UIView {
         fatalError("init(coder:) is not supported")
     }
 
-    func render(topics: [String], emptyText: String) {
+    func render(topics: [String]) {
+        isHidden = topics.isEmpty
         topicsStackView.arrangedSubviews.forEach { view in
             topicsStackView.removeArrangedSubview(view)
             view.removeFromSuperview()
         }
 
-        guard !topics.isEmpty else {
-            topicsStackView.isHidden = true
-            topicsMessageLabel.text = emptyText
-            topicsMessageLabel.isHidden = false
-            return
-        }
-
-        topicsMessageLabel.isHidden = true
-        topicsStackView.isHidden = false
+        guard !topics.isEmpty else { return }
 
         var currentRow = makeTopicRow()
         topicsStackView.addArrangedSubview(currentRow)
@@ -60,7 +52,6 @@ private extension RepoTopicsView {
         addSubview(contentStackView)
         contentStackView.addArrangedSubview(titleLabel)
         contentStackView.addArrangedSubview(topicsStackView)
-        contentStackView.addArrangedSubview(topicsMessageLabel)
     }
 
     func setupStyles() {
@@ -74,10 +65,6 @@ private extension RepoTopicsView {
         RepoDetailsSectionStyle.configureSectionTitle(titleLabel, text: L10n.RepoDetails.topicsTitle)
         topicsStackView.axis = .vertical
         topicsStackView.spacing = 8
-        RepoDetailsSectionStyle.configureSectionMessage(
-            topicsMessageLabel,
-            identifier: "repoDetails.topicsMessageLabel"
-        )
     }
 
     func makeTopicRow() -> UIStackView {

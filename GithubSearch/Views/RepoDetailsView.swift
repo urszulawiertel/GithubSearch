@@ -72,6 +72,7 @@ final class RepoDetailsView: UIView {
     private let topicsView = RepoTopicsView()
     private let languagesView = RepoLanguagesView()
     private let readmePreviewView = RepoReadmePreviewView()
+    private let supplementaryEmptyLabel = UILabel()
     private let releaseView = RepoReleaseView()
 
     override init(frame: CGRect) {
@@ -111,7 +112,10 @@ final class RepoDetailsView: UIView {
         licenseValueLabel.text = state.licenseText
         licenseValueLabel.textColor = state.licenseIsSecondary ? .secondaryLabel : .label
 
-        topicsView.render(topics: state.topics, emptyText: state.topicsEmptyText)
+        topicsView.render(topics: state.topics)
+        supplementaryEmptyLabel.isHidden = !state.topics.isEmpty
+            || state.languagesSection.isLoading || state.languagesSection.isError || !state.languagesSection.rows.isEmpty
+            || state.readmeSection.isLoading || state.readmeSection.isError || state.readmeSection.previewText != nil
         languagesView.render(state.languagesSection)
         readmePreviewView.render(state.readmeSection)
         releaseView.render(state.releaseSection)
@@ -159,6 +163,7 @@ private extension RepoDetailsView {
         contentStackView.addArrangedSubview(topicsView)
         contentStackView.addArrangedSubview(languagesView)
         contentStackView.addArrangedSubview(readmePreviewView)
+        contentStackView.addArrangedSubview(supplementaryEmptyLabel)
         contentStackView.addArrangedSubview(releaseView)
         contentStackView.addArrangedSubview(repositoryInsightsView)
         contentStackView.addArrangedSubview(ownerProfileButton)
@@ -256,6 +261,14 @@ private extension RepoDetailsView {
         metadataStackView.axis = .vertical
         metadataStackView.alignment = .fill
         metadataStackView.spacing = 10
+
+        supplementaryEmptyLabel.text = L10n.RepoDetails.supplementaryEmpty
+        supplementaryEmptyLabel.font = .preferredFont(forTextStyle: .body)
+        supplementaryEmptyLabel.adjustsFontForContentSizeCategory = true
+        supplementaryEmptyLabel.textColor = .secondaryLabel
+        supplementaryEmptyLabel.numberOfLines = 0
+        supplementaryEmptyLabel.accessibilityIdentifier = "repoDetails.supplementaryEmptyLabel"
+        supplementaryEmptyLabel.isHidden = true
 
         ownerProfileButton.setTitle(L10n.RepoDetails.openOwnerProfile, for: .normal)
         ownerProfileButton.accessibilityIdentifier = "repoDetails.ownerProfile"

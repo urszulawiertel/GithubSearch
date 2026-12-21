@@ -62,7 +62,7 @@ enum L10n {
         static let licenseTitle = tr("repo.details.license.title")
         static let metadataFallback = tr("repo.details.metadata.fallback")
         static let topicsTitle = tr("repo.details.topics.title")
-        static let topicsFallback = tr("repo.details.topics.fallback")
+        static let supplementaryEmpty = tr("repo.details.supplementary.empty")
         static let languagesSectionTitle = tr("repo.details.languages.section.title")
         static let languagesEmptyMessage = tr("repo.details.languages.empty")
         static let readmeSectionTitle = tr("repo.details.readme.section.title")
