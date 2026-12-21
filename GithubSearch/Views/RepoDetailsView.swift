@@ -21,6 +21,7 @@ final class RepoDetailsView: UIView {
     let refreshControl = UIRefreshControl()
     let avatarImageView = UIImageView()
     let openOnGitHubButton = UIButton(type: .system)
+    let copyDefaultBranchButton = UIButton(type: .system)
     let copyCloneURLButton = UIButton(type: .system)
     let repositoryInsightsView = RepositoryInsightsView()
 
@@ -165,6 +166,7 @@ private extension RepoDetailsView {
         contentStackView.addArrangedSubview(repositoryInsightsView)
         contentStackView.addArrangedSubview(openOnGitHubButton)
         contentStackView.addArrangedSubview(copyCloneURLButton)
+        contentStackView.addArrangedSubview(copyDefaultBranchButton)
     }
 
     private func setupLayout() {
@@ -259,6 +261,14 @@ private extension RepoDetailsView {
         metadataStackView.axis = .vertical
         metadataStackView.alignment = .fill
         metadataStackView.spacing = 10
+
+        copyDefaultBranchButton.setTitle(L10n.RepoDetails.copyDefaultBranch, for: .normal)
+        copyDefaultBranchButton.accessibilityIdentifier = "repoDetails.copyDefaultBranch"
+        copyDefaultBranchButton.titleLabel?.font = .preferredFont(forTextStyle: .body)
+        copyDefaultBranchButton.titleLabel?.adjustsFontForContentSizeCategory = true
+        copyDefaultBranchButton.snp.makeConstraints {
+            $0.height.greaterThanOrEqualTo(44).priority(999)
+        }
 
         copyCloneURLButton.setTitle(L10n.RepoDetails.copyCloneURL, for: .normal)
         copyCloneURLButton.accessibilityIdentifier = "repoDetails.copyCloneURL"

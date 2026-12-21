@@ -107,3 +107,6 @@
 "repo.details.release.notes.collapse" = "Show less";
 
 "saved.share.list" = "Share visible repositories";
+
+"repo.details.branch.copy" = "Copy default branch name";
+"repo.details.branch.copied" = "Branch name copied";

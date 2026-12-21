@@ -129,6 +129,16 @@ final class RepoDetailsViewController: UIViewController {
             })
             .disposed(by: disposeBag)
 
+        detailsView.copyDefaultBranchButton.isHidden = viewModel.defaultBranch == nil
+        detailsView.copyDefaultBranchButton.rx.tap
+            .subscribe(onNext: { [weak self] in
+                guard let self, let branch = self.viewModel.defaultBranch else { return }
+                UIPasteboard.general.string = branch
+                self.detailsView.copyDefaultBranchButton.setTitle(L10n.RepoDetails.defaultBranchCopied, for: .normal)
+                UIAccessibility.post(notification: .announcement, argument: L10n.RepoDetails.defaultBranchCopied)
+            })
+            .disposed(by: disposeBag)
+
         detailsView.copyCloneURLButton.rx.tap
             .subscribe(onNext: { [weak self] in
                 guard let self else { return }
