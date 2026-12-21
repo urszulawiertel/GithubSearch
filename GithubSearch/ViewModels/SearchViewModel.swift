@@ -416,6 +416,10 @@ private extension SearchViewModel.SearchState {
 
 
 extension SearchViewModel {
+    func removeRecentSearch(_ username: String) {
+        recentSearchesStore?.remove(username)
+    }
+
     func clearRecentSearches() {
         recentSearchesStore?.clear()
     }

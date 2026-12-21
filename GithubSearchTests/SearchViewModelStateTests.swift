@@ -490,3 +490,19 @@ extension SearchViewModelStateTests {
     }
 
 }
+
+extension SearchViewModelStateTests {
+    func test_recentSearches_removesOnlyMatchingNameAndPersists() throws {
+        let suite = "RecentSearchesStoreTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = RecentSearchesStore(defaults: defaults)
+        ["apple", "swift", "github"].forEach(store.record)
+
+        store.remove(" SWIFT ")
+        var names: [String] = []
+        let subscription = RecentSearchesStore(defaults: defaults).usernames.drive(onNext: { names = $0 })
+        defer { subscription.dispose() }
+        XCTAssertEqual(names, ["github", "apple"])
+    }
+}

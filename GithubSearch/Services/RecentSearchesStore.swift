@@ -27,6 +27,15 @@ final class RecentSearchesStore {
         persist(Array(([query] + previous).prefix(Self.limit)))
     }
 
+    func remove(_ username: String) {
+        lock.lock()
+        defer { lock.unlock() }
+        let query = username.trimmingCharacters(in: .whitespacesAndNewlines)
+        let remaining = searches.value.filter { $0.caseInsensitiveCompare(query) != .orderedSame }
+        guard remaining.count != searches.value.count else { return }
+        persist(remaining)
+    }
+
     func clear() {
         lock.lock()
         defer { lock.unlock() }

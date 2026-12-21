@@ -110,3 +110,5 @@
 
 "repo.details.branch.copy" = "Copy default branch name";
 "repo.details.branch.copied" = "Branch name copied";
+
+"search.recent.remove" = "Remove a recent search";
