@@ -528,3 +528,40 @@ extension RepoDetailsViewModelTests {
         XCTAssertEqual(viewModel.ownerProfileURL?.absoluteString, "https://github.com/Octo-Org")
     }
 }
+
+extension RepoDetailsViewModelTests {
+    func testLatestReleaseURLPointsToRepositoryReleasePage() throws {
+        let url = try XCTUnwrap(URL(string: "https://github.com/owner/repo"))
+        let viewModel = RepoDetailsViewModel(repo: .mock(htmlUrl: url), service: GitHubServiceMock())
+        XCTAssertEqual(viewModel.latestReleaseURL.absoluteString, "https://github.com/owner/repo/releases/latest")
+    }
+}
+
+extension RepoDetailsViewModelTests {
+    func testReleaseActionVisibilityFollowsSectionState() {
+        let view = RepoReleaseView(frame: .zero)
+        let loaded = RepoDetailsViewModel.ReleaseSectionState(
+            isLoading: false, titleText: "v1", publishedText: nil,
+            notesPreviewText: nil, message: nil, isError: false
+        )
+        let loading = RepoDetailsViewModel.ReleaseSectionState(
+            isLoading: true, titleText: nil, publishedText: nil,
+            notesPreviewText: nil, message: nil, isError: false
+        )
+        let empty = RepoDetailsViewModel.ReleaseSectionState(
+            isLoading: false, titleText: nil, publishedText: nil,
+            notesPreviewText: nil, message: L10n.RepoDetails.releaseEmptyMessage, isError: false
+        )
+        let failure = RepoDetailsViewModel.ReleaseSectionState(
+            isLoading: false, titleText: nil, publishedText: nil,
+            notesPreviewText: nil, message: L10n.RepoDetails.sectionErrorMessage, isError: true
+        )
+
+        view.render(loaded)
+        XCTAssertFalse(view.openReleaseButton.isHidden)
+        for state in [loading, empty, failure] {
+            view.render(state)
+            XCTAssertTrue(view.openReleaseButton.isHidden)
+        }
+    }
+}

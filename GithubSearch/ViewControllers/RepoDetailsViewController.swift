@@ -130,6 +130,13 @@ final class RepoDetailsViewController: UIViewController {
             })
             .disposed(by: disposeBag)
 
+        detailsView.openReleaseButton.rx.tap
+            .subscribe(onNext: { [weak self] in
+                guard let self else { return }
+                self.present(SFSafariViewController(url: self.viewModel.latestReleaseURL), animated: true)
+            })
+            .disposed(by: disposeBag)
+
         detailsView.ownerProfileButton.isHidden = viewModel.ownerProfileURL == nil
         detailsView.ownerProfileButton.rx.tap
             .subscribe(onNext: { [weak self] in

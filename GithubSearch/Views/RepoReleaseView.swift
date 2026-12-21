@@ -9,6 +9,8 @@ import UIKit
 import SnapKit
 
 final class RepoReleaseView: UIView {
+    let openReleaseButton = UIButton(type: .system)
+
     private let contentStackView = UIStackView()
     private let titleLabel = UILabel()
     private let skeletonStackView = UIStackView()
@@ -41,6 +43,7 @@ final class RepoReleaseView: UIView {
         isHidden = !state.isLoading && state.titleText == nil && state.message == L10n.RepoDetails.releaseEmptyMessage
         skeletonStackView.isHidden = !state.isLoading
 
+        openReleaseButton.isHidden = state.isLoading || state.titleText == nil
         nameLabel.text = state.titleText
         nameLabel.isHidden = state.titleText == nil || state.isLoading
 
@@ -78,6 +81,7 @@ private extension RepoReleaseView {
         contentStackView.addArrangedSubview(publishedLabel)
         contentStackView.addArrangedSubview(notesLabel)
         contentStackView.addArrangedSubview(expandButton)
+        contentStackView.addArrangedSubview(openReleaseButton)
         contentStackView.addArrangedSubview(messageLabel)
     }
 
@@ -115,6 +119,15 @@ private extension RepoReleaseView {
             self.isExpanded.toggle()
             self.updateNotes()
         }, for: .touchUpInside)
+        openReleaseButton.setTitle(L10n.RepoDetails.openLatestRelease, for: .normal)
+        openReleaseButton.contentHorizontalAlignment = .leading
+        openReleaseButton.titleLabel?.font = .preferredFont(forTextStyle: .body)
+        openReleaseButton.titleLabel?.adjustsFontForContentSizeCategory = true
+        openReleaseButton.titleLabel?.numberOfLines = 0
+        openReleaseButton.titleLabel?.lineBreakMode = .byWordWrapping
+        openReleaseButton.accessibilityIdentifier = "repoDetails.openLatestRelease"
+        openReleaseButton.isHidden = true
+        openReleaseButton.snp.makeConstraints { $0.height.greaterThanOrEqualTo(44).priority(999) }
         RepoDetailsSectionStyle.configureSectionMessage(messageLabel, identifier: "repoDetails.releaseMessageLabel")
     }
 }
