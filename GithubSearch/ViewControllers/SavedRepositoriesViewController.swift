@@ -34,6 +34,7 @@ final class SavedRepositoriesViewController: UIViewController {
         shareButton.isEnabled = false
         navigationItem.rightBarButtonItems = [sortButton, shareButton]
         searchController.obscuresBackgroundDuringPresentation = false
+        searchController.hidesNavigationBarDuringPresentation = false
         searchController.searchBar.placeholder = L10n.Saved.searchPlaceholder
         navigationItem.searchController = searchController
         navigationItem.hidesSearchBarWhenScrolling = false
@@ -104,7 +105,8 @@ final class SavedRepositoriesViewController: UIViewController {
                 guard let self else { return }
                 let activity = UIActivityViewController(activityItems: [text], applicationActivities: nil)
                 activity.popoverPresentationController?.barButtonItem = self.shareButton
-                self.present(activity, animated: true)
+                let presenter: UIViewController = self.searchController.isActive ? self.searchController : self
+                presenter.present(activity, animated: true)
             })
             .disposed(by: disposeBag)
 
