@@ -123,3 +123,5 @@
 
 "repo.details.name.copy" = "Copy full repository name";
 "repo.details.name.copied" = "Full repository name copied";
+
+"saved.search.match_count" = "Matches: %d";

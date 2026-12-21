@@ -22,6 +22,9 @@ enum L10n {
         static let remove = tr("saved.remove")
         static let shareList = tr("saved.share.list")
         static let searchPlaceholder = tr("saved.search.placeholder")
+        static func matchCount(_ count: Int) -> String {
+            tr("saved.search.match_count", count)
+        }
         static let noMatches = tr("saved.search.no_matches")
         static let sortRecent = tr("saved.sort.recent")
         static let sortName = tr("saved.sort.name")

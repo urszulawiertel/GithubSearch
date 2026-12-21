@@ -463,3 +463,12 @@ extension SavedRepositoriesStoreTests {
         XCTAssertFalse(try XCTUnwrap(rows.first { $0.id == 1 }).subtitle.contains(dateText))
     }
 }
+
+extension SavedRepositoriesStoreTests {
+    func testMatchDescriptionOnlyAppearsForActiveQuery() throws {
+        let list = SavedRepositoriesViewModel(store: SavedRepositoriesStore(defaults: try makeDefaults()))
+        XCTAssertNil(list.matchDescription(count: 2, query: ""))
+        XCTAssertEqual(list.matchDescription(count: 0, query: "swift"), L10n.Saved.matchCount(0))
+        XCTAssertEqual(list.matchDescription(count: 2, query: "swift"), L10n.Saved.matchCount(2))
+    }
+}
