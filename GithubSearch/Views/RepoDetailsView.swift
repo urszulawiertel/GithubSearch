@@ -22,10 +22,6 @@ final class RepoDetailsView: UIView {
     let avatarImageView = UIImageView()
     var openReleaseButton: UIButton { releaseView.openReleaseButton }
     let ownerProfileButton = UIButton(type: .system)
-    let openOnGitHubButton = UIButton(type: .system)
-    let copyFullNameButton = UIButton(type: .system)
-    let copyDefaultBranchButton = UIButton(type: .system)
-    let copyCloneURLButton = UIButton(type: .system)
     let repositoryInsightsView = RepositoryInsightsView()
 
     var onTopicSelected: ((String) -> Void)? {
@@ -120,8 +116,6 @@ final class RepoDetailsView: UIView {
         readmePreviewView.render(state.readmeSection)
         releaseView.render(state.releaseSection)
         repositoryInsightsView.render(state.insightsSection)
-
-        openOnGitHubButton.configuration?.title = state.openButtonTitle
     }
 
     func endRefreshing() {
@@ -167,11 +161,7 @@ private extension RepoDetailsView {
         contentStackView.addArrangedSubview(readmePreviewView)
         contentStackView.addArrangedSubview(releaseView)
         contentStackView.addArrangedSubview(repositoryInsightsView)
-        contentStackView.addArrangedSubview(openOnGitHubButton)
         contentStackView.addArrangedSubview(ownerProfileButton)
-        contentStackView.addArrangedSubview(copyCloneURLButton)
-        contentStackView.addArrangedSubview(copyDefaultBranchButton)
-        contentStackView.addArrangedSubview(copyFullNameButton)
     }
 
     private func setupLayout() {
@@ -267,32 +257,6 @@ private extension RepoDetailsView {
         metadataStackView.alignment = .fill
         metadataStackView.spacing = 10
 
-        copyFullNameButton.setTitle(L10n.RepoDetails.copyFullName, for: .normal)
-        copyFullNameButton.accessibilityIdentifier = "repoDetails.copyFullName"
-        copyFullNameButton.titleLabel?.font = .preferredFont(forTextStyle: .body)
-        copyFullNameButton.titleLabel?.adjustsFontForContentSizeCategory = true
-        copyFullNameButton.titleLabel?.numberOfLines = 0
-        copyFullNameButton.titleLabel?.lineBreakMode = .byWordWrapping
-        copyFullNameButton.snp.makeConstraints {
-            $0.height.greaterThanOrEqualTo(44).priority(999)
-        }
-
-        copyDefaultBranchButton.setTitle(L10n.RepoDetails.copyDefaultBranch, for: .normal)
-        copyDefaultBranchButton.accessibilityIdentifier = "repoDetails.copyDefaultBranch"
-        copyDefaultBranchButton.titleLabel?.font = .preferredFont(forTextStyle: .body)
-        copyDefaultBranchButton.titleLabel?.adjustsFontForContentSizeCategory = true
-        copyDefaultBranchButton.snp.makeConstraints {
-            $0.height.greaterThanOrEqualTo(44).priority(999)
-        }
-
-        copyCloneURLButton.setTitle(L10n.RepoDetails.copyCloneURL, for: .normal)
-        copyCloneURLButton.accessibilityIdentifier = "repoDetails.copyCloneURL"
-        copyCloneURLButton.titleLabel?.font = .preferredFont(forTextStyle: .body)
-        copyCloneURLButton.titleLabel?.adjustsFontForContentSizeCategory = true
-        copyCloneURLButton.snp.makeConstraints {
-            $0.height.greaterThanOrEqualTo(44)
-        }
-
         ownerProfileButton.setTitle(L10n.RepoDetails.openOwnerProfile, for: .normal)
         ownerProfileButton.accessibilityIdentifier = "repoDetails.ownerProfile"
         ownerProfileButton.titleLabel?.font = .preferredFont(forTextStyle: .body)
@@ -301,17 +265,6 @@ private extension RepoDetailsView {
             $0.height.greaterThanOrEqualTo(44).priority(999)
         }
 
-        var configuration = UIButton.Configuration.filled()
-        configuration.cornerStyle = .medium
-        configuration.baseBackgroundColor = .systemBlue
-        configuration.baseForegroundColor = .white
-        configuration.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16)
-        openOnGitHubButton.configuration = configuration
-        openOnGitHubButton.accessibilityIdentifier = "repoDetails.openOnGitHubButton"
-        openOnGitHubButton.accessibilityHint = L10n.RepoDetails.openButtonHint
-        openOnGitHubButton.snp.makeConstraints {
-            $0.height.equalTo(48)
-        }
     }
 
     private func configureHeaderStyles() {

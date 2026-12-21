@@ -17,7 +17,6 @@ final class RepoDetailsViewModel {
         static let descriptionFallback = L10n.RepoDetails.descriptionFallback
         static let languageFallback = L10n.RepoDetails.languageFallback
         static let noStarsFallback = L10n.RepoDetails.noStarsFallback
-        static let openButtonTitle = L10n.RepoDetails.openButtonTitle
         static let avatarAccessibilityFallback = L10n.RepoDetails.avatarAccessibilityFallback
         static let metadataFallback = L10n.RepoDetails.metadataFallback
         static let topicsFallback = L10n.RepoDetails.topicsFallback
@@ -28,7 +27,6 @@ final class RepoDetailsViewModel {
     }
 
     struct Input {
-        let openOnGitHubTapped: Signal<Void>
         let loadDetails: Signal<Bool>
         let topicSelected: Signal<String>
         let generateInsightsTapped: Signal<Void>
@@ -63,7 +61,6 @@ final class RepoDetailsViewModel {
         var readmeSection: ReadmeSectionState
         var releaseSection: ReleaseSectionState
         var insightsSection: RepositoryInsightsState
-        let openButtonTitle: String
     }
 
     struct LanguageRowState: Equatable {
@@ -101,7 +98,6 @@ final class RepoDetailsViewModel {
 
     struct Output {
         let state: Driver<State>
-        let openRepoURL: Signal<URL>
         let topicSelected: Signal<String>
     }
 
@@ -171,12 +167,8 @@ final class RepoDetailsViewModel {
         }
         .startWith(baseState)
 
-        let openRepoURL = input.openOnGitHubTapped
-            .map { [repo] in repo.htmlUrl }
-
         return Output(
             state: state,
-            openRepoURL: openRepoURL,
             topicSelected: input.topicSelected
         )
     }
@@ -222,8 +214,7 @@ final class RepoDetailsViewModel {
             languagesSection: .loading(),
             readmeSection: .loading(),
             releaseSection: .loading(),
-            insightsSection: .idle,
-            openButtonTitle: Constants.openButtonTitle
+            insightsSection: .idle
         )
     }
 
@@ -398,8 +389,6 @@ final class RepoDetailsViewModel {
 }
 
 extension RepoDetailsViewModel {
-    var fullName: String? { Self.normalized(repo.fullName) }
-
     var ownerProfileURL: URL? {
         let allowed = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-")
         guard let login = Self.normalized(repo.owner?.login),
@@ -415,8 +404,6 @@ extension RepoDetailsViewModel {
     }
 
     var repositoryURL: URL { repo.htmlUrl }
-    var cloneURL: URL { repo.htmlUrl.appendingPathExtension("git") }
-    var defaultBranch: String? { Self.normalized(repo.defaultBranch) }
 
     var isSaved: Driver<Bool> {
         savedStore.repositories
