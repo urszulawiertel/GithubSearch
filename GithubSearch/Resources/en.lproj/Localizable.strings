@@ -118,3 +118,5 @@
 "saved.sort.forks" = "Forks";
 
 "repo.details.owner.open" = "Open owner profile";
+
+"repo.details.release.open" = "Open latest release on GitHub";

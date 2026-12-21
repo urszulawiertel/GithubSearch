@@ -408,6 +408,10 @@ extension RepoDetailsViewModel {
         return URL(string: "https://github.com")?.appendingPathComponent(login)
     }
 
+    var latestReleaseURL: URL {
+        repo.htmlUrl.appendingPathComponent("releases").appendingPathComponent("latest")
+    }
+
     var repositoryURL: URL { repo.htmlUrl }
     var cloneURL: URL { repo.htmlUrl.appendingPathExtension("git") }
     var defaultBranch: String? { Self.normalized(repo.defaultBranch) }

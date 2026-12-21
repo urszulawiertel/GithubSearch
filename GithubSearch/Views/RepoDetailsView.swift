@@ -20,6 +20,7 @@ final class RepoDetailsView: UIView {
 
     let refreshControl = UIRefreshControl()
     let avatarImageView = UIImageView()
+    var openReleaseButton: UIButton { releaseView.openReleaseButton }
     let ownerProfileButton = UIButton(type: .system)
     let openOnGitHubButton = UIButton(type: .system)
     let copyDefaultBranchButton = UIButton(type: .system)

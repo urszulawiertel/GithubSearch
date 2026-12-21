@@ -528,3 +528,11 @@ extension RepoDetailsViewModelTests {
         XCTAssertEqual(viewModel.ownerProfileURL?.absoluteString, "https://github.com/Octo-Org")
     }
 }
+
+extension RepoDetailsViewModelTests {
+    func testLatestReleaseURLPointsToRepositoryReleasePage() throws {
+        let url = try XCTUnwrap(URL(string: "https://github.com/owner/repo"))
+        let viewModel = RepoDetailsViewModel(repo: .mock(htmlUrl: url), service: GitHubServiceMock())
+        XCTAssertEqual(viewModel.latestReleaseURL.absoluteString, "https://github.com/owner/repo/releases/latest")
+    }
+}
