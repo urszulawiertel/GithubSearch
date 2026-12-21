@@ -167,13 +167,15 @@ final class SearchViewController: UIViewController {
 
     private func setupBindings() {
         let loadNextPageRelay = PublishRelay<Void>()
+        let retryRelay = PublishRelay<Void>()
         let queryText = searchController.searchBar.rx.text.orEmpty
             .asObservable()
 
         let input = SearchViewModel.Input(
             username: queryText,
             sortChanged: sortChangedRelay.asObservable(),
-            loadNextPage: loadNextPageRelay.asObservable()
+            loadNextPage: loadNextPageRelay.asObservable(),
+            retry: retryRelay.asObservable()
         )
 
         let output = viewModel.transform(input: input)
@@ -184,7 +186,7 @@ final class SearchViewController: UIViewController {
 
         output.alertMessage
             .emit(onNext: { [weak self] message in
-                self?.showErrorAlert(message: message)
+                self?.showErrorAlert(message: message, onRetry: { retryRelay.accept(()) })
             })
             .disposed(by: disposeBag)
 
@@ -233,7 +235,7 @@ final class SearchViewController: UIViewController {
             .disposed(by: disposeBag)
     }
 
-    fileprivate func showErrorAlert(message: String) {
+    fileprivate func showErrorAlert(message: String, onRetry: @escaping () -> Void) {
         if let alertController = presentedViewController as? UIAlertController {
             alertController.message = message
             return
@@ -244,7 +246,10 @@ final class SearchViewController: UIViewController {
             message: message,
             preferredStyle: .alert
         )
-        alertController.addAction(UIAlertAction(title: L10n.Common.okButton, style: .default))
+        alertController.addAction(UIAlertAction(title: L10n.Common.retryButton, style: .default) { [weak alertController] _ in
+            alertController?.dismiss(animated: true, completion: onRetry)
+        })
+        alertController.addAction(UIAlertAction(title: L10n.Common.okButton, style: .cancel))
         present(alertController, animated: true)
     }
 

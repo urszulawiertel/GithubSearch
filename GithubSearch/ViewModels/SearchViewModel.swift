@@ -25,6 +25,7 @@ final class SearchViewModel {
         var currentPage: Int
         var hasMorePages: Bool
         var isLoadingNextPage: Bool
+        var failedPage: Int? = nil
     }
 
     enum SearchPhase: Equatable {
@@ -57,6 +58,19 @@ final class SearchViewModel {
         let username: Observable<String>
         let sortChanged: Observable<SearchSort>
         let loadNextPage: Observable<Void>
+        let retry: Observable<Void>
+
+        init(
+            username: Observable<String>,
+            sortChanged: Observable<SearchSort>,
+            loadNextPage: Observable<Void>,
+            retry: Observable<Void> = .empty()
+        ) {
+            self.username = username
+            self.sortChanged = sortChanged
+            self.loadNextPage = loadNextPage
+            self.retry = retry
+        }
     }
 
     struct Output {
@@ -114,29 +128,24 @@ final class SearchViewModel {
             .compactMap { $0 }
             .distinctUntilChanged()
 
+        let retryInitial = input.retry
+            .withLatestFrom(stateRelay.asObservable())
+            .filter { $0.phase == .failure && !$0.query.isEmpty }
+            .map { SearchParameters(query: $0.query, sort: $0.selectedSort) }
+        let initialRequests = Observable.merge(requestParameters, retryInitial)
+
         let parameterActions = searchParameters
             .map(Action.parametersChanged)
-        let initialActions = requestParameters
-            .flatMapLatest { [service] parameters -> Observable<Action> in
-                let request = Observable.deferred {
-                    service.fetchRepos(
-                        username: parameters.query,
-                        page: 1,
-                        perPage: Constants.pageSize,
-                        sort: parameters.sort
-                    )
-                        .asObservable()
-                        .map { Action.initialLoaded(parameters: parameters, page: $0) }
-                        .catch { error in
-                            .just(Self.initialFailureAction(error: error, parameters: parameters))
-                        }
-                }
-                    .take(until: searchParameters.filter { $0 != parameters })
+        let initialActions = makeInitialActions(
+            requests: initialRequests,
+            searchParameters: searchParameters
+        )
 
-                return Observable.concat(.just(.initialRequested(parameters: parameters)), request)
-            }
-
-        let nextPageActions = input.loadNextPage
+        let retryNextPage = input.retry
+            .withLatestFrom(stateRelay.asObservable())
+            .filter { $0.failedPage != nil }
+            .map { _ in () }
+        let nextPageActions = Observable.merge(input.loadNextPage, retryNextPage)
             .withLatestFrom(stateRelay.asObservable())
             .filter { state in
                 !state.query.isEmpty && state.hasMorePages && !state.isLoadingNextPage
@@ -189,6 +198,31 @@ final class SearchViewModel {
         )
     }
 
+    private func makeInitialActions(
+        requests: Observable<SearchParameters>,
+        searchParameters: Observable<SearchParameters>
+    ) -> Observable<Action> {
+        requests
+            .flatMapLatest { [service] parameters -> Observable<Action> in
+                let request = Observable.deferred {
+                    service.fetchRepos(
+                        username: parameters.query,
+                        page: 1,
+                        perPage: Constants.pageSize,
+                        sort: parameters.sort
+                    )
+                        .asObservable()
+                        .map { Action.initialLoaded(parameters: parameters, page: $0) }
+                        .catch { error in
+                            .just(Self.initialFailureAction(error: error, parameters: parameters))
+                        }
+                }
+                    .take(until: searchParameters.filter { $0 != parameters })
+
+                return Observable.concat(.just(.initialRequested(parameters: parameters)), request)
+            }
+    }
+
     private static var initialState: SearchState {
         SearchState(
             query: "",
@@ -231,6 +265,7 @@ final class SearchViewModel {
         state.currentPage = 0
         state.hasMorePages = false
         state.isLoadingNextPage = false
+        state.failedPage = nil
         state.phase = parameters.query.isEmpty
             ? .prompt(Constants.promptMessage)
             : .idle
@@ -303,6 +338,7 @@ final class SearchViewModel {
             return state
         }
         state.isLoadingNextPage = true
+        state.failedPage = nil
 
         return state
     }
@@ -335,6 +371,7 @@ final class SearchViewModel {
         guard state.matches(parameters) else {
             return state
         }
+        state.failedPage = state.currentPage + 1
         state.isLoadingNextPage = false
 
         return state
