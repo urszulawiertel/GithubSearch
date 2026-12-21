@@ -124,14 +124,11 @@ final class SearchViewModel {
                 SearchParameters(query: query, sort: sort)
             }
             .filter { !$0.query.isEmpty }
-        let requestParameters = Observable
-            .merge(queryRequestParameters, sortRequestParameters, searchParameters.filter { $0.query.isEmpty })
-            .withLatestFrom(searchParameters) { requested, current in
-                requested == current ? requested : nil
-            }
-            .compactMap { $0 }
-            .distinctUntilChanged()
-            .filter { !$0.query.isEmpty }
+        let requestParameters = makeRequestParameters(
+            query: queryRequestParameters,
+            sort: sortRequestParameters,
+            current: searchParameters
+        )
 
         let retryInitial = input.retry
             .withLatestFrom(stateRelay.asObservable())
@@ -207,10 +204,6 @@ final class SearchViewModel {
             alertMessage: alertMessage,
             recentSearches: recentSearchesStore?.usernames ?? .just([])
         )
-    }
-
-    func clearRecentSearches() {
-        recentSearchesStore?.clear()
     }
 
     private func makeInitialActions(
@@ -418,5 +411,30 @@ final class SearchViewModel {
 private extension SearchViewModel.SearchState {
     func matches(_ parameters: SearchViewModel.SearchParameters) -> Bool {
         query == parameters.query && selectedSort == parameters.sort
+    }
+}
+
+
+extension SearchViewModel {
+    func clearRecentSearches() {
+        recentSearchesStore?.clear()
+    }
+
+    private func makeRequestParameters(
+        query: Observable<SearchParameters>,
+        sort: Observable<SearchParameters>,
+        current: Observable<SearchParameters>
+    ) -> Observable<SearchParameters> {
+        let validRequests = Observable
+            .merge(query, sort)
+            .withLatestFrom(current) { requested, current -> SearchParameters? in
+                requested == current ? requested : nil
+            }
+            .compactMap { $0 }
+        let resetRequests = current.map { _ -> SearchParameters? in nil }
+        return Observable
+            .merge(resetRequests, validRequests.map { Optional($0) })
+            .distinctUntilChanged()
+            .compactMap { $0 }
     }
 }

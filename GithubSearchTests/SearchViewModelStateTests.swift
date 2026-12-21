@@ -435,6 +435,18 @@ extension SearchViewModelStateTests {
         XCTAssertEqual(service.lastUsername, "apple")
     }
 
+    func test_returnToPreviousUsernameBeforeDebounce_repeatsSearch() {
+        let service = GitHubServiceMock()
+        let output = makeViewModel(service: service).transform(input: makeInput(usernameEvents: [
+            .next(10, "apple"), .next(600, "appl"), .next(700, "apple")
+        ]))
+        output.state.asObservable().subscribe().disposed(by: disposeBag)
+
+        scheduler.start()
+        XCTAssertEqual(service.fetchReposCallCount, 2)
+        XCTAssertEqual(service.lastUsername, "apple")
+    }
+
     func test_recentSearchesStore_keepsFiveUniqueNamesAndClearsPersistedHistory() throws {
         let suite = "RecentSearchesStoreTests.\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
