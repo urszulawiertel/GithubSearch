@@ -57,12 +57,12 @@ final class SavedRepositoriesViewModel {
                 }
             case .forks:
                 sorted = matches.sorted { first, second in
+                    if first.forksCount == second.forksCount {
+                        return first.fullName.localizedCaseInsensitiveCompare(second.fullName) == .orderedAscending
+                    }
                     guard let firstCount = first.forksCount else { return false }
                     guard let secondCount = second.forksCount else { return true }
-                    if firstCount != secondCount {
-                        return firstCount > secondCount
-                    }
-                    return first.fullName.localizedCaseInsensitiveCompare(second.fullName) == .orderedAscending
+                    return firstCount > secondCount
                 }
             case .language:
                 sorted = matches.sorted { first, second in
