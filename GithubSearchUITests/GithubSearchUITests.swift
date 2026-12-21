@@ -93,11 +93,19 @@ final class GithubSearchUITests: XCTestCase {
             result.tap()
             XCTAssertTrue(app.staticTexts[AccessibilityID.detailsTitleLabel].waitForExistence(timeout: 5))
 
-            let scroll = app.scrollViews.firstMatch
-            let start = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8))
-            let end = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25))
-            for _ in 0..<2 {
-                start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
+            if scenario != .detailsSparse {
+                let scroll = app.scrollViews.firstMatch
+                let anchor = app.staticTexts["repoDetails.licenseValueLabel"]
+                XCTAssertTrue(anchor.exists)
+                for _ in 0..<4 {
+                    let height = scroll.frame.height
+                    let targetY = scroll.frame.minY + height * 0.25
+                    let distance = min(max(anchor.frame.midY - targetY, 0), height * 0.55)
+                    if distance < 8 { break }
+                    let start = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8))
+                    let end = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8 - distance / height))
+                    start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.3)
+                }
             }
             let attachment = XCTAttachment(screenshot: app.screenshot())
             attachment.name = "details-\(scenario.rawValue)"
