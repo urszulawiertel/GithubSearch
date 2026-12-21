@@ -267,7 +267,7 @@ private extension RepoDetailsView {
         copyDefaultBranchButton.titleLabel?.font = .preferredFont(forTextStyle: .body)
         copyDefaultBranchButton.titleLabel?.adjustsFontForContentSizeCategory = true
         copyDefaultBranchButton.snp.makeConstraints {
-            $0.height.greaterThanOrEqualTo(44)
+            $0.height.greaterThanOrEqualTo(44).priority(999)
         }
 
         copyCloneURLButton.setTitle(L10n.RepoDetails.copyCloneURL, for: .normal)

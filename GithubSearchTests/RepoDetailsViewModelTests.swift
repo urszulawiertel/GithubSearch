@@ -504,7 +504,10 @@ extension RepoDetailsViewModelTests {
         let named = RepoDetailsViewModel(repo: .mock(defaultBranch: " main "), service: GitHubServiceMock())
         let blank = RepoDetailsViewModel(repo: .mock(defaultBranch: "  "), service: GitHubServiceMock())
 
+        let missing = RepoDetailsViewModel(repo: .mock(defaultBranch: nil), service: GitHubServiceMock())
+
         XCTAssertEqual(named.defaultBranch, "main")
+        XCTAssertNil(missing.defaultBranch)
         XCTAssertNil(blank.defaultBranch)
     }
 }
