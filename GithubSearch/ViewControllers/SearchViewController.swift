@@ -40,6 +40,13 @@ final class SearchViewController: UIViewController {
     private let loadingVisibleAreaLayoutGuide = UILayoutGuide()
     private let searchController = UISearchController(searchResultsController: nil)
     private let sortChangedRelay = PublishRelay<SearchSort>()
+    private let recentSearchSelected = PublishRelay<String>()
+    private let recentSearchButton = UIBarButtonItem(
+        image: UIImage(systemName: "clock.arrow.circlepath"),
+        style: .plain,
+        target: nil,
+        action: nil
+    )
     private lazy var sortBarButtonItem = UIBarButtonItem(
         title: L10n.Search.sortButtonTitle,
         image: nil,
@@ -91,6 +98,10 @@ final class SearchViewController: UIViewController {
         savedButton.rx.tap.bind(to: onSavedSelected).disposed(by: disposeBag)
         navigationItem.leftBarButtonItem = savedButton
 
+        recentSearchButton.accessibilityLabel = L10n.Search.recentSearches
+        recentSearchButton.accessibilityIdentifier = "search.recent"
+        recentSearchButton.isEnabled = false
+
         #if DEBUG
         // DEBUG-only navigation item that is compiled out of Release builds.
         let debugBarButtonItem = UIBarButtonItem(
@@ -102,9 +113,9 @@ final class SearchViewController: UIViewController {
         debugBarButtonItem.rx.tap
             .bind(to: onDebugSelected)
             .disposed(by: disposeBag)
-        navigationItem.rightBarButtonItems = [sortBarButtonItem, debugBarButtonItem]
+        navigationItem.rightBarButtonItems = [sortBarButtonItem, recentSearchButton, debugBarButtonItem]
         #else
-        navigationItem.rightBarButtonItem = sortBarButtonItem
+        navigationItem.rightBarButtonItems = [sortBarButtonItem, recentSearchButton]
         #endif
     }
 
@@ -168,8 +179,10 @@ final class SearchViewController: UIViewController {
     private func setupBindings() {
         let loadNextPageRelay = PublishRelay<Void>()
         let retryRelay = PublishRelay<Void>()
-        let queryText = searchController.searchBar.rx.text.orEmpty
-            .asObservable()
+        let queryText = Observable.merge(
+            searchController.searchBar.rx.text.orEmpty.asObservable(),
+            recentSearchSelected.asObservable()
+        )
 
         let input = SearchViewModel.Input(
             username: queryText,
@@ -182,6 +195,12 @@ final class SearchViewController: UIViewController {
 
         output.state
             .drive(rx.searchState)
+            .disposed(by: disposeBag)
+
+        output.recentSearches
+            .drive(onNext: { [weak self] usernames in
+                self?.updateRecentSearchMenu(usernames)
+            })
             .disposed(by: disposeBag)
 
         output.alertMessage
@@ -255,6 +274,20 @@ final class SearchViewController: UIViewController {
 
     fileprivate func updateSortMenu(selectedSort: SearchSort) {
         sortBarButtonItem.menu = makeSortMenu(selectedSort: selectedSort)
+    }
+
+    private func updateRecentSearchMenu(_ usernames: [String]) {
+        recentSearchButton.isEnabled = !usernames.isEmpty
+        let searches = usernames.map { username in
+            UIAction(title: username) { [weak self] _ in
+                self?.searchController.searchBar.text = username
+                self?.recentSearchSelected.accept(username)
+            }
+        }
+        let clear = UIAction(title: L10n.Search.clearRecentSearches, attributes: .destructive) { [weak self] _ in
+            self?.viewModel.clearRecentSearches()
+        }
+        recentSearchButton.menu = UIMenu(title: L10n.Search.recentSearches, children: searches + [clear])
     }
 
     private func makeSortMenu(selectedSort: SearchSort) -> UIMenu {

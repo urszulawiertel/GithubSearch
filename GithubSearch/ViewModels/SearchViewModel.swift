@@ -76,18 +76,22 @@ final class SearchViewModel {
     struct Output {
         let state: Driver<SearchState>
         let alertMessage: Signal<String>
+        let recentSearches: Driver<[String]>
     }
 
     private let service: GitHubServiceType
+    private let recentSearchesStore: RecentSearchesStore?
     private let scheduler: SchedulerType
     private let debounceInterval: RxTimeInterval
 
     init(
         service: GitHubServiceType = GitHubService(),
+        recentSearchesStore: RecentSearchesStore? = nil,
         scheduler: SchedulerType = MainScheduler.instance,
         debounceInterval: RxTimeInterval = .milliseconds(500)
     ) {
         self.service = service
+        self.recentSearchesStore = recentSearchesStore
         self.scheduler = scheduler
         self.debounceInterval = debounceInterval
     }
@@ -120,13 +124,11 @@ final class SearchViewModel {
                 SearchParameters(query: query, sort: sort)
             }
             .filter { !$0.query.isEmpty }
-        let requestParameters = Observable
-            .merge(queryRequestParameters, sortRequestParameters)
-            .withLatestFrom(searchParameters) { requested, current in
-                requested == current ? requested : nil
-            }
-            .compactMap { $0 }
-            .distinctUntilChanged()
+        let requestParameters = makeRequestParameters(
+            query: queryRequestParameters,
+            sort: sortRequestParameters,
+            current: searchParameters
+        )
 
         let retryInitial = input.retry
             .withLatestFrom(stateRelay.asObservable())
@@ -172,6 +174,11 @@ final class SearchViewModel {
             }
 
         let actions = Observable.merge(parameterActions, initialActions, nextPageActions)
+            .do(onNext: { [recentSearchesStore] action in
+                if case let .initialLoaded(parameters, _) = action {
+                    recentSearchesStore?.record(parameters.query)
+                }
+            })
             .share(replay: 1, scope: .whileConnected)
 
         let state = actions
@@ -194,7 +201,8 @@ final class SearchViewModel {
 
         return Output(
             state: state,
-            alertMessage: alertMessage
+            alertMessage: alertMessage,
+            recentSearches: recentSearchesStore?.usernames ?? .just([])
         )
     }
 
@@ -403,5 +411,30 @@ final class SearchViewModel {
 private extension SearchViewModel.SearchState {
     func matches(_ parameters: SearchViewModel.SearchParameters) -> Bool {
         query == parameters.query && selectedSort == parameters.sort
+    }
+}
+
+
+extension SearchViewModel {
+    func clearRecentSearches() {
+        recentSearchesStore?.clear()
+    }
+
+    private func makeRequestParameters(
+        query: Observable<SearchParameters>,
+        sort: Observable<SearchParameters>,
+        current: Observable<SearchParameters>
+    ) -> Observable<SearchParameters> {
+        let validRequests = Observable
+            .merge(query, sort)
+            .withLatestFrom(current) { requested, current -> SearchParameters? in
+                requested == current ? requested : nil
+            }
+            .compactMap { $0 }
+        let resetRequests = current.map { _ -> SearchParameters? in nil }
+        return Observable
+            .merge(resetRequests, validRequests.map { Optional($0) })
+            .distinctUntilChanged()
+            .compactMap { $0 }
     }
 }

@@ -99,3 +99,6 @@
 "repo.details.clone.copied" = "Clone URL copied";
 
 "common.button.retry" = "Retry";
+
+"search.recent.title" = "Recent searches";
+"search.recent.clear" = "Clear history";

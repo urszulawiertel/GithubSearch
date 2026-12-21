@@ -421,3 +421,72 @@ extension SearchViewModelStateTests {
         XCTAssertEqual(observer.events.last?.value.element, current)
     }
 }
+
+extension SearchViewModelStateTests {
+    func test_searchAfterClearing_repeatsPreviousUsername() {
+        let service = GitHubServiceMock()
+        let output = makeViewModel(service: service).transform(input: makeInput(usernameEvents: [
+            .next(10, "apple"), .next(600, ""), .next(700, "apple")
+        ]))
+        output.state.asObservable().subscribe().disposed(by: disposeBag)
+
+        scheduler.start()
+        XCTAssertEqual(service.fetchReposCallCount, 2)
+        XCTAssertEqual(service.lastUsername, "apple")
+    }
+
+    func test_returnToPreviousUsernameBeforeDebounce_repeatsSearch() {
+        let service = GitHubServiceMock()
+        let output = makeViewModel(service: service).transform(input: makeInput(usernameEvents: [
+            .next(10, "apple"), .next(600, "appl"), .next(700, "apple")
+        ]))
+        output.state.asObservable().subscribe().disposed(by: disposeBag)
+
+        scheduler.start()
+        XCTAssertEqual(service.fetchReposCallCount, 2)
+        XCTAssertEqual(service.lastUsername, "apple")
+    }
+
+    func test_recentSearchesStore_keepsFiveUniqueNamesAndClearsPersistedHistory() throws {
+        let suite = "RecentSearchesStoreTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = RecentSearchesStore(defaults: defaults)
+        ["one", "two", "three", "four", "five", "six", " TWO ", ""].forEach(store.record)
+
+        let restored = RecentSearchesStore(defaults: defaults)
+        let observer = scheduler.createObserver([String].self)
+        restored.usernames.asObservable().subscribe(observer).disposed(by: disposeBag)
+        XCTAssertEqual(observer.events.last?.value.element, ["TWO", "six", "five", "four", "three"])
+
+        restored.clear()
+        XCTAssertEqual(observer.events.last?.value.element, [])
+        let cleared = RecentSearchesStore(defaults: defaults)
+        cleared.usernames.asObservable().subscribe(observer).disposed(by: disposeBag)
+        XCTAssertEqual(observer.events.last?.value.element, [])
+    }
+
+    func test_recentSearches_recordsOnlySuccessfulSearches() throws {
+        let suite = "RecentSearchesStoreTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let service = GitHubServiceMock()
+        service.fetchReposHandler = { username, _, _, _ in
+            username == "missing" ? .error(GitHubServiceError.userNotFound) : .just(RepoPage(repos: [], hasNextPage: false))
+        }
+        let viewModel = SearchViewModel(
+            service: service,
+            recentSearchesStore: RecentSearchesStore(defaults: defaults),
+            scheduler: scheduler,
+            debounceInterval: .milliseconds(400)
+        )
+        let output = viewModel.transform(input: makeInput(usernameEvents: [.next(10, "apple"), .next(600, "missing")]))
+        let observer = scheduler.createObserver([String].self)
+        output.state.asObservable().subscribe().disposed(by: disposeBag)
+        output.recentSearches.asObservable().subscribe(observer).disposed(by: disposeBag)
+
+        scheduler.start()
+        XCTAssertEqual(observer.events.last?.value.element, ["apple"])
+    }
+
+}
