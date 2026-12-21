@@ -145,6 +145,16 @@ final class RepoDetailsViewController: UIViewController {
             })
             .disposed(by: disposeBag)
 
+        detailsView.copyFullNameButton.isHidden = viewModel.fullName == nil
+        detailsView.copyFullNameButton.rx.tap
+            .subscribe(onNext: { [weak self] in
+                guard let self, let name = self.viewModel.fullName else { return }
+                UIPasteboard.general.string = name
+                self.detailsView.copyFullNameButton.setTitle(L10n.RepoDetails.fullNameCopied, for: .normal)
+                UIAccessibility.post(notification: .announcement, argument: L10n.RepoDetails.fullNameCopied)
+            })
+            .disposed(by: disposeBag)
+
         detailsView.copyDefaultBranchButton.isHidden = viewModel.defaultBranch == nil
         detailsView.copyDefaultBranchButton.rx.tap
             .subscribe(onNext: { [weak self] in
