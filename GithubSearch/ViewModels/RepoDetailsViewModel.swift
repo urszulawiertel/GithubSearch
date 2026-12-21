@@ -398,6 +398,8 @@ final class RepoDetailsViewModel {
 }
 
 extension RepoDetailsViewModel {
+    var fullName: String? { Self.normalized(repo.fullName) }
+
     var ownerProfileURL: URL? {
         let allowed = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-")
         guard let login = Self.normalized(repo.owner?.login),

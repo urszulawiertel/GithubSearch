@@ -565,3 +565,12 @@ extension RepoDetailsViewModelTests {
         }
     }
 }
+
+extension RepoDetailsViewModelTests {
+    func testFullNameTrimsWhitespaceAndOmitsBlankValues() {
+        let named = RepoDetailsViewModel(repo: .mock(fullName: " owner/repo "), service: GitHubServiceMock())
+        let blank = RepoDetailsViewModel(repo: .mock(fullName: "  "), service: GitHubServiceMock())
+        XCTAssertEqual(named.fullName, "owner/repo")
+        XCTAssertNil(blank.fullName)
+    }
+}

@@ -23,6 +23,7 @@ final class RepoDetailsView: UIView {
     var openReleaseButton: UIButton { releaseView.openReleaseButton }
     let ownerProfileButton = UIButton(type: .system)
     let openOnGitHubButton = UIButton(type: .system)
+    let copyFullNameButton = UIButton(type: .system)
     let copyDefaultBranchButton = UIButton(type: .system)
     let copyCloneURLButton = UIButton(type: .system)
     let repositoryInsightsView = RepositoryInsightsView()
@@ -170,6 +171,7 @@ private extension RepoDetailsView {
         contentStackView.addArrangedSubview(ownerProfileButton)
         contentStackView.addArrangedSubview(copyCloneURLButton)
         contentStackView.addArrangedSubview(copyDefaultBranchButton)
+        contentStackView.addArrangedSubview(copyFullNameButton)
     }
 
     private func setupLayout() {
@@ -264,6 +266,16 @@ private extension RepoDetailsView {
         metadataStackView.axis = .vertical
         metadataStackView.alignment = .fill
         metadataStackView.spacing = 10
+
+        copyFullNameButton.setTitle(L10n.RepoDetails.copyFullName, for: .normal)
+        copyFullNameButton.accessibilityIdentifier = "repoDetails.copyFullName"
+        copyFullNameButton.titleLabel?.font = .preferredFont(forTextStyle: .body)
+        copyFullNameButton.titleLabel?.adjustsFontForContentSizeCategory = true
+        copyFullNameButton.titleLabel?.numberOfLines = 0
+        copyFullNameButton.titleLabel?.lineBreakMode = .byWordWrapping
+        copyFullNameButton.snp.makeConstraints {
+            $0.height.greaterThanOrEqualTo(44).priority(999)
+        }
 
         copyDefaultBranchButton.setTitle(L10n.RepoDetails.copyDefaultBranch, for: .normal)
         copyDefaultBranchButton.accessibilityIdentifier = "repoDetails.copyDefaultBranch"

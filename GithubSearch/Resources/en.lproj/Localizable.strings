@@ -120,3 +120,6 @@
 "repo.details.owner.open" = "Open owner profile";
 
 "repo.details.release.open" = "Open latest release on GitHub";
+
+"repo.details.name.copy" = "Copy full repository name";
+"repo.details.name.copied" = "Full repository name copied";
