@@ -400,6 +400,7 @@ final class RepoDetailsViewModel {
 extension RepoDetailsViewModel {
     var repositoryURL: URL { repo.htmlUrl }
     var cloneURL: URL { repo.htmlUrl.appendingPathExtension("git") }
+    var defaultBranch: String? { Self.normalized(repo.defaultBranch) }
 
     var isSaved: Driver<Bool> {
         savedStore.repositories
