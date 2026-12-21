@@ -372,3 +372,27 @@ extension SavedRepositoriesStoreTests {
         XCTAssertEqual(ids, [2, 1])
     }
 }
+
+extension SavedRepositoriesStoreTests {
+    func testSortByLanguageGroupsNamesAndPlacesMissingLanguagesLast() throws {
+        let store = SavedRepositoriesStore(defaults: try makeDefaults())
+        for repo in [
+            Repo.mock(id: 1, fullName: "owner/Z", language: "Swift"),
+            Repo.mock(id: 2, fullName: "owner/A", language: "swift"),
+            Repo.mock(id: 3, fullName: "owner/P", language: "Python"),
+            Repo.mock(id: 4, fullName: "owner/M", language: nil),
+            Repo.mock(id: 5, fullName: "owner/N", language: "  ")
+        ] {
+            store.save(SavedRepository(repo: repo))
+        }
+        let list = SavedRepositoriesViewModel(store: store)
+        var ids: [Int] = []
+        let subscription = list.rows.drive(onNext: { ids = $0.map(\.id) })
+        defer { subscription.dispose() }
+
+        list.setSort(.language)
+        XCTAssertEqual(ids, [3, 2, 1, 4, 5])
+        list.setQuery("swift")
+        XCTAssertEqual(ids, [2, 1])
+    }
+}
