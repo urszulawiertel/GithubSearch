@@ -44,6 +44,10 @@ final class RepoDetailsCoordinator: NavigationCoordinator {
         viewController.onTopicSelected = { [weak self] topic in
             self?.showTopic(topic)
         }
+        viewController.onOwnerProfileSelected = { [weak self] url in
+            guard let self, self.navigationController.presentedViewController == nil else { return }
+            self.navigationController.present(SFSafariViewController(url: url), animated: true)
+        }
         navigationController.pushViewController(viewController, animated: true)
     }
 

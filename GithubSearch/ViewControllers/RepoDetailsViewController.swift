@@ -23,6 +23,7 @@ final class RepoDetailsViewController: UIViewController {
     private let viewClosedRelay = PublishRelay<Void>()
     var onFinish: (() -> Void)?
     var onTopicSelected: ((String) -> Void)?
+    var onOwnerProfileSelected: ((URL) -> Void)?
 
     // MARK: - Init
 
@@ -126,6 +127,14 @@ final class RepoDetailsViewController: UIViewController {
         detailsView.refreshControl.rx.controlEvent(.valueChanged)
             .subscribe(onNext: { [weak self] in
                 self?.loadDetails(forceRefresh: true)
+            })
+            .disposed(by: disposeBag)
+
+        detailsView.ownerProfileButton.isHidden = viewModel.ownerProfileURL == nil
+        detailsView.ownerProfileButton.rx.tap
+            .subscribe(onNext: { [weak self] in
+                guard let self, let url = self.viewModel.ownerProfileURL else { return }
+                self.onOwnerProfileSelected?(url)
             })
             .disposed(by: disposeBag)
 

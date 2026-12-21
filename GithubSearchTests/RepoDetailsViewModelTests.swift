@@ -511,3 +511,20 @@ extension RepoDetailsViewModelTests {
         XCTAssertNil(blank.defaultBranch)
     }
 }
+
+extension RepoDetailsViewModelTests {
+    func testOwnerProfileURLRejectsMissingAndInvalidLogins() {
+        for login in ["", "../other", "-owner", "owner-", "own--er", "owner/name"] {
+            let repo = Repo.mock(owner: .init(login: login, avatarUrl: nil))
+            XCTAssertNil(RepoDetailsViewModel(repo: repo, service: GitHubServiceMock()).ownerProfileURL)
+        }
+        let missing = Repo.mock(owner: nil)
+        XCTAssertNil(RepoDetailsViewModel(repo: missing, service: GitHubServiceMock()).ownerProfileURL)
+    }
+
+    func testOwnerProfileURLUsesGitHubAndNormalizedLogin() {
+        let repo = Repo.mock(owner: .init(login: " Octo-Org ", avatarUrl: nil))
+        let viewModel = RepoDetailsViewModel(repo: repo, service: GitHubServiceMock())
+        XCTAssertEqual(viewModel.ownerProfileURL?.absoluteString, "https://github.com/Octo-Org")
+    }
+}
