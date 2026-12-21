@@ -319,3 +319,37 @@ final class SavedRepositoriesStoreTests: XCTestCase {
         )
     }
 }
+
+extension SavedRepositoriesStoreTests {
+    func testShareTextUsesOnlyFilteredRepositories() throws {
+        let store = SavedRepositoriesStore(defaults: try makeDefaults())
+        store.save(SavedRepository(repo: try makeRepo(id: 1, name: "alpha")))
+        store.save(SavedRepository(repo: try makeRepo(id: 2, name: "beta")))
+        let viewModel = SavedRepositoriesViewModel(store: store)
+        var shared: String?
+        let subscription = viewModel.rows.drive(onNext: { rows in
+            shared = viewModel.shareText(for: rows)
+        })
+
+        viewModel.setQuery("alpha")
+        XCTAssertEqual(shared, "https://github.com/owner/alpha")
+        viewModel.setQuery("missing")
+        XCTAssertNil(shared)
+        subscription.dispose()
+    }
+
+    func testShareTextUsesVisibleOrderAndOmitsEmptyLists() throws {
+        let defaults = try makeDefaults()
+        let viewModel = SavedRepositoriesViewModel(store: SavedRepositoriesStore(defaults: defaults))
+        let first = SavedRepository(repo: try makeRepo())
+        let secondURL = try XCTUnwrap(URL(string: "https://github.com/owner/second"))
+        let second = SavedRepository(repo: Repo.mock(id: 2, fullName: "owner/second", htmlUrl: secondURL))
+        let rows = [
+            SavedRepositoriesViewModel.Row(saved: second, subtitle: ""),
+            SavedRepositoriesViewModel.Row(saved: first, subtitle: "")
+        ]
+
+        XCTAssertNil(viewModel.shareText(for: []))
+        XCTAssertEqual(viewModel.shareText(for: rows), "\(secondURL.absoluteString)\n\(try XCTUnwrap(first.repository?.htmlUrl.absoluteString))")
+    }
+}

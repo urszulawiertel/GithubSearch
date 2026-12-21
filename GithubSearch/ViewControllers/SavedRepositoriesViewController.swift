@@ -12,6 +12,7 @@ final class SavedRepositoriesViewController: UIViewController {
     private let tableView = UITableView()
     private let emptyLabel = UILabel()
     private let sortButton = UIBarButtonItem()
+    private let shareButton = UIBarButtonItem(barButtonSystemItem: .action, target: nil, action: nil)
     private let searchController = UISearchController(searchResultsController: nil)
 
     init(viewModel: SavedRepositoriesViewModel) {
@@ -28,8 +29,12 @@ final class SavedRepositoriesViewController: UIViewController {
         super.viewDidLoad()
         title = L10n.Saved.title
         sortButton.title = L10n.Search.sortButtonTitle
-        navigationItem.rightBarButtonItem = sortButton
+        shareButton.accessibilityLabel = L10n.Saved.shareList
+        shareButton.accessibilityIdentifier = "saved.shareList"
+        shareButton.isEnabled = false
+        navigationItem.rightBarButtonItems = [sortButton, shareButton]
         searchController.obscuresBackgroundDuringPresentation = false
+        searchController.hidesNavigationBarDuringPresentation = false
         searchController.searchBar.placeholder = L10n.Saved.searchPlaceholder
         navigationItem.searchController = searchController
         navigationItem.hidesSearchBarWhenScrolling = false
@@ -86,9 +91,22 @@ final class SavedRepositoriesViewController: UIViewController {
         let rows = viewModel.rows
         Driver.combineLatest(rows, viewModel.searchQuery)
             .drive(onNext: { [weak self] rows, query in
+                self?.shareButton.isEnabled = !rows.isEmpty
                 self?.tableView.isHidden = rows.isEmpty
                 self?.emptyLabel.text = query.isEmpty ? L10n.Saved.empty : L10n.Saved.noMatches
                 self?.emptyLabel.isHidden = !rows.isEmpty
+            })
+            .disposed(by: disposeBag)
+
+        shareButton.rx.tap
+            .withLatestFrom(rows.asObservable())
+            .compactMap { [viewModel] in viewModel.shareText(for: $0) }
+            .subscribe(onNext: { [weak self] text in
+                guard let self else { return }
+                let activity = UIActivityViewController(activityItems: [text], applicationActivities: nil)
+                activity.popoverPresentationController?.barButtonItem = self.shareButton
+                let presenter: UIViewController = self.searchController.isActive ? self.searchController : self
+                presenter.present(activity, animated: true)
             })
             .disposed(by: disposeBag)
 
