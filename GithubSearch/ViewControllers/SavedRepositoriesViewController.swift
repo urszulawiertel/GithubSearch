@@ -65,6 +65,7 @@ final class SavedRepositoriesViewController: UIViewController {
             (.recentlySaved, L10n.Saved.sortRecent),
             (.name, L10n.Saved.sortName),
             (.language, L10n.Saved.sortLanguage),
+            (.forks, L10n.Saved.sortForks),
             (.stars, L10n.Search.sortStars),
             (.updated, L10n.Search.sortUpdated)
         ]

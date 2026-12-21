@@ -8,6 +8,7 @@ final class SavedRepositoriesViewModel {
         case stars
         case updated
         case language
+        case forks
     }
 
     struct Row {
@@ -53,6 +54,15 @@ final class SavedRepositoriesViewModel {
             case .name:
                 sorted = matches.sorted {
                     $0.fullName.localizedCaseInsensitiveCompare($1.fullName) == .orderedAscending
+                }
+            case .forks:
+                sorted = matches.sorted { first, second in
+                    guard let firstCount = first.forksCount else { return false }
+                    guard let secondCount = second.forksCount else { return true }
+                    if firstCount != secondCount {
+                        return firstCount > secondCount
+                    }
+                    return first.fullName.localizedCaseInsensitiveCompare(second.fullName) == .orderedAscending
                 }
             case .language:
                 sorted = matches.sorted { first, second in
