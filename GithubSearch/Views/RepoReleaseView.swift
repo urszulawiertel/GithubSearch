@@ -16,6 +16,9 @@ final class RepoReleaseView: UIView {
     private let publishedLabel = UILabel()
     private let notesLabel = UILabel()
     private let messageLabel = UILabel()
+    private let expandButton = UIButton(type: .system)
+    private var state: RepoDetailsViewModel.ReleaseSectionState?
+    private var isExpanded = false
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -31,6 +34,10 @@ final class RepoReleaseView: UIView {
     }
 
     func render(_ state: RepoDetailsViewModel.ReleaseSectionState) {
+        self.state = state
+        if state.fullNotesText == nil {
+            isExpanded = false
+        }
         isHidden = !state.isLoading && state.titleText == nil && state.message == L10n.RepoDetails.releaseEmptyMessage
         skeletonStackView.isHidden = !state.isLoading
 
@@ -45,11 +52,20 @@ final class RepoReleaseView: UIView {
             publishedLabel.isHidden = true
         }
 
-        notesLabel.text = state.notesPreviewText
+        updateNotes()
         notesLabel.isHidden = state.notesPreviewText == nil || state.isLoading
         messageLabel.text = state.message
         messageLabel.textColor = state.isError ? .systemRed : .secondaryLabel
         messageLabel.isHidden = state.message == nil
+    }
+
+    private func updateNotes() {
+        notesLabel.text = isExpanded ? state?.fullNotesText : state?.notesPreviewText
+        expandButton.isHidden = state?.fullNotesText == nil
+        expandButton.setTitle(
+            isExpanded ? L10n.RepoDetails.collapseReleaseNotes : L10n.RepoDetails.expandReleaseNotes,
+            for: .normal
+        )
     }
 }
 
@@ -61,6 +77,7 @@ private extension RepoReleaseView {
         contentStackView.addArrangedSubview(nameLabel)
         contentStackView.addArrangedSubview(publishedLabel)
         contentStackView.addArrangedSubview(notesLabel)
+        contentStackView.addArrangedSubview(expandButton)
         contentStackView.addArrangedSubview(messageLabel)
     }
 
@@ -87,6 +104,17 @@ private extension RepoReleaseView {
 
         RepoDetailsSectionStyle.configureBodyLabel(notesLabel, identifier: "repoDetails.releaseNotesLabel")
         notesLabel.textColor = .secondaryLabel
+        expandButton.isHidden = true
+        expandButton.contentHorizontalAlignment = .leading
+        expandButton.titleLabel?.font = .preferredFont(forTextStyle: .body)
+        expandButton.titleLabel?.adjustsFontForContentSizeCategory = true
+        expandButton.accessibilityIdentifier = "repoDetails.expandReleaseNotes"
+        expandButton.snp.makeConstraints { $0.height.greaterThanOrEqualTo(44).priority(999) }
+        expandButton.addAction(UIAction { [weak self] _ in
+            guard let self else { return }
+            self.isExpanded.toggle()
+            self.updateNotes()
+        }, for: .touchUpInside)
         RepoDetailsSectionStyle.configureSectionMessage(messageLabel, identifier: "repoDetails.releaseMessageLabel")
     }
 }
