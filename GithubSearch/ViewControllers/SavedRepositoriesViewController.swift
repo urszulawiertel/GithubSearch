@@ -93,6 +93,7 @@ final class SavedRepositoriesViewController: UIViewController {
         let rows = viewModel.rows
         Driver.combineLatest(rows, viewModel.searchQuery)
             .drive(onNext: { [weak self] rows, query in
+                self?.navigationItem.prompt = self?.viewModel.matchDescription(count: rows.count, query: query)
                 self?.shareButton.isEnabled = !rows.isEmpty
                 self?.tableView.isHidden = rows.isEmpty
                 self?.emptyLabel.text = query.isEmpty ? L10n.Saved.empty : L10n.Saved.noMatches

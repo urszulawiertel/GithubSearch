@@ -91,6 +91,10 @@ final class SavedRepositoriesViewModel {
         }
     }
 
+    func matchDescription(count: Int, query: String) -> String? {
+        query.isEmpty ? nil : L10n.Saved.matchCount(count)
+    }
+
     func shareText(for rows: [Row]) -> String? {
         let urls = rows.compactMap { $0.saved.repository?.htmlUrl.absoluteString }
         return urls.isEmpty ? nil : urls.joined(separator: "\n")
