@@ -80,13 +80,13 @@ final class SearchViewModel {
     }
 
     private let service: GitHubServiceType
-    private let recentSearchesStore: RecentSearchesStore
+    private let recentSearchesStore: RecentSearchesStore?
     private let scheduler: SchedulerType
     private let debounceInterval: RxTimeInterval
 
     init(
         service: GitHubServiceType = GitHubService(),
-        recentSearchesStore: RecentSearchesStore = RecentSearchesStore(),
+        recentSearchesStore: RecentSearchesStore? = nil,
         scheduler: SchedulerType = MainScheduler.instance,
         debounceInterval: RxTimeInterval = .milliseconds(500)
     ) {
@@ -125,12 +125,13 @@ final class SearchViewModel {
             }
             .filter { !$0.query.isEmpty }
         let requestParameters = Observable
-            .merge(queryRequestParameters, sortRequestParameters)
+            .merge(queryRequestParameters, sortRequestParameters, searchParameters.filter { $0.query.isEmpty })
             .withLatestFrom(searchParameters) { requested, current in
                 requested == current ? requested : nil
             }
             .compactMap { $0 }
             .distinctUntilChanged()
+            .filter { !$0.query.isEmpty }
 
         let retryInitial = input.retry
             .withLatestFrom(stateRelay.asObservable())
@@ -178,7 +179,7 @@ final class SearchViewModel {
         let actions = Observable.merge(parameterActions, initialActions, nextPageActions)
             .do(onNext: { [recentSearchesStore] action in
                 if case let .initialLoaded(parameters, _) = action {
-                    recentSearchesStore.record(parameters.query)
+                    recentSearchesStore?.record(parameters.query)
                 }
             })
             .share(replay: 1, scope: .whileConnected)
@@ -204,12 +205,12 @@ final class SearchViewModel {
         return Output(
             state: state,
             alertMessage: alertMessage,
-            recentSearches: recentSearchesStore.usernames
+            recentSearches: recentSearchesStore?.usernames ?? .just([])
         )
     }
 
     func clearRecentSearches() {
-        recentSearchesStore.clear()
+        recentSearchesStore?.clear()
     }
 
     private func makeInitialActions(

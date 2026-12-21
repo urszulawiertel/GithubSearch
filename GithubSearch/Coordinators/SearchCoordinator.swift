@@ -30,7 +30,7 @@ final class SearchCoordinator: NavigationCoordinator {
     }
 
     override func start() {
-        let viewModel = SearchViewModel(service: githubService)
+        let viewModel = SearchViewModel(service: githubService, recentSearchesStore: RecentSearchesStore())
         let viewController = SearchViewController(viewModel: viewModel)
 
         viewController.onSavedSelected
