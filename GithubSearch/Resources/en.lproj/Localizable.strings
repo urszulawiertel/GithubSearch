@@ -48,9 +48,7 @@
 "repo.details.updated.months_ago" = "Updated %d months ago";
 "repo.details.updated.years_ago" = "Updated %d years ago";
 "repo.details.language.accessibility.label" = "%@, %@ of repository code";
-"repo.details.open.button.title" = "Open in browser";
 "repo.details.share.button.title" = "Share repository";
-"repo.details.open.button.hint" = "Opens the repository in browser.";
 "repo.details.avatar.accessibility.fallback" = "Repository owner avatar";
 "repo.details.avatar.accessibility.label" = "Avatar for %@";
 
@@ -95,8 +93,6 @@
 "saved.search.placeholder" = "Search name, language, description or topic";
 "saved.search.no_matches" = "No saved repositories match your search.";
 
-"repo.details.clone.copy" = "Copy HTTPS clone URL";
-"repo.details.clone.copied" = "Clone URL copied";
 
 "common.button.retry" = "Retry";
 
@@ -108,8 +104,6 @@
 
 "saved.share.list" = "Share visible repositories";
 
-"repo.details.branch.copy" = "Copy default branch name";
-"repo.details.branch.copied" = "Branch name copied";
 
 "search.recent.remove" = "Remove a recent search";
 
@@ -120,6 +114,3 @@
 "repo.details.owner.open" = "Open owner profile";
 
 "repo.details.release.open" = "Open latest release on GitHub";
-
-"repo.details.name.copy" = "Copy full repository name";
-"repo.details.name.copied" = "Full repository name copied";

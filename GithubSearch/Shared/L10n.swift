@@ -79,15 +79,7 @@ enum L10n {
         static let updatedToday = tr("repo.details.updated.today")
         static let openLatestRelease = tr("repo.details.release.open")
         static let openOwnerProfile = tr("repo.details.owner.open")
-        static let openButtonTitle = tr("repo.details.open.button.title")
-        static let copyFullName = tr("repo.details.name.copy")
-        static let fullNameCopied = tr("repo.details.name.copied")
-        static let copyDefaultBranch = tr("repo.details.branch.copy")
-        static let defaultBranchCopied = tr("repo.details.branch.copied")
-        static let copyCloneURL = tr("repo.details.clone.copy")
-        static let cloneURLCopied = tr("repo.details.clone.copied")
         static let shareButtonTitle = tr("repo.details.share.button.title")
-        static let openButtonHint = tr("repo.details.open.button.hint")
         static let avatarAccessibilityFallback = tr("repo.details.avatar.accessibility.fallback")
 
         static func updatedDaysAgo(_ count: Int) -> String {

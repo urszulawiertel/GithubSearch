@@ -115,7 +115,6 @@ final class RepoDetailsViewController: UIViewController {
 
     private func setupBindings() {
         let input = RepoDetailsViewModel.Input(
-            openOnGitHubTapped: detailsView.openOnGitHubButton.rx.tap.asSignal(),
             loadDetails: loadDetailsRelay.asSignal(),
             topicSelected: topicSelectedRelay.asSignal(),
             generateInsightsTapped: detailsView.repositoryInsightsView.generateButton.rx.tap.asSignal(),
@@ -145,35 +144,6 @@ final class RepoDetailsViewController: UIViewController {
             })
             .disposed(by: disposeBag)
 
-        detailsView.copyFullNameButton.isHidden = viewModel.fullName == nil
-        detailsView.copyFullNameButton.rx.tap
-            .subscribe(onNext: { [weak self] in
-                guard let self, let name = self.viewModel.fullName else { return }
-                UIPasteboard.general.string = name
-                self.detailsView.copyFullNameButton.setTitle(L10n.RepoDetails.fullNameCopied, for: .normal)
-                UIAccessibility.post(notification: .announcement, argument: L10n.RepoDetails.fullNameCopied)
-            })
-            .disposed(by: disposeBag)
-
-        detailsView.copyDefaultBranchButton.isHidden = viewModel.defaultBranch == nil
-        detailsView.copyDefaultBranchButton.rx.tap
-            .subscribe(onNext: { [weak self] in
-                guard let self, let branch = self.viewModel.defaultBranch else { return }
-                UIPasteboard.general.string = branch
-                self.detailsView.copyDefaultBranchButton.setTitle(L10n.RepoDetails.defaultBranchCopied, for: .normal)
-                UIAccessibility.post(notification: .announcement, argument: L10n.RepoDetails.defaultBranchCopied)
-            })
-            .disposed(by: disposeBag)
-
-        detailsView.copyCloneURLButton.rx.tap
-            .subscribe(onNext: { [weak self] in
-                guard let self else { return }
-                UIPasteboard.general.url = self.viewModel.cloneURL
-                self.detailsView.copyCloneURLButton.setTitle(L10n.RepoDetails.cloneURLCopied, for: .normal)
-                UIAccessibility.post(notification: .announcement, argument: L10n.RepoDetails.cloneURLCopied)
-            })
-            .disposed(by: disposeBag)
-
         detailsView.onTopicSelected = { [weak self] topic in
             self?.topicSelectedRelay.accept(topic)
         }
@@ -192,14 +162,6 @@ final class RepoDetailsViewController: UIViewController {
                    !state.releaseSection.isLoading {
                     self.detailsView.endRefreshing()
                 }
-            })
-            .disposed(by: disposeBag)
-
-        output.openRepoURL
-            .emit(onNext: { [weak self] url in
-                guard let self else { return }
-                let safariViewController = SFSafariViewController(url: url)
-                self.present(safariViewController, animated: true)
             })
             .disposed(by: disposeBag)
 

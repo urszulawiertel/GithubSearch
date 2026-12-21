@@ -39,10 +39,7 @@ final class RepoDetailsViewModelTests: XCTestCase {
         )
         let viewModel = RepoDetailsViewModel(repo: repo, service: GitHubServiceMock())
 
-        let output = viewModel.transform(input: makeInput(
-            openOnGitHubTapped: scheduler.createHotObservable([Recorded<Event<Void>>]())
-                .asSignal(onErrorSignalWith: .empty())
-        ))
+        let output = viewModel.transform(input: makeInput())
 
         let observer = scheduler.createObserver(RepoDetailsViewModel.State.self)
 
@@ -64,7 +61,6 @@ final class RepoDetailsViewModelTests: XCTestCase {
         XCTAssertTrue(state.languageIsSecondary)
         XCTAssertEqual(state.starsText, L10n.RepoDetails.noStarsFallback)
         XCTAssertTrue(state.starsIsSecondary)
-        XCTAssertEqual(state.openButtonTitle, L10n.RepoDetails.openButtonTitle)
     }
 
     func test_state_formatsNonEmptyValuesAndStarCount() throws {
@@ -90,10 +86,7 @@ final class RepoDetailsViewModelTests: XCTestCase {
             currentDate: { GitHubDateParser.date(from: "2026-04-06T12:30:00Z")! }
         )
 
-        let output = viewModel.transform(input: makeInput(
-            openOnGitHubTapped: scheduler.createHotObservable([Recorded<Event<Void>>]())
-                .asSignal(onErrorSignalWith: .empty())
-        ))
+        let output = viewModel.transform(input: makeInput())
 
         let observer = scheduler.createObserver(RepoDetailsViewModel.State.self)
 
@@ -163,10 +156,7 @@ final class RepoDetailsViewModelTests: XCTestCase {
         }
         let viewModel = RepoDetailsViewModel(repo: repo, service: service)
 
-        let output = viewModel.transform(input: makeInput(
-            openOnGitHubTapped: scheduler.createHotObservable([Recorded<Event<Void>>]())
-                .asSignal(onErrorSignalWith: .empty())
-        ))
+        let output = viewModel.transform(input: makeInput())
 
         let observer = scheduler.createObserver(RepoDetailsViewModel.State.self)
         output.state
@@ -309,10 +299,7 @@ final class RepoDetailsViewModelTests: XCTestCase {
         let repo = Repo.mock()
         let viewModel = RepoDetailsViewModel(repo: repo, service: GitHubServiceMock())
 
-        let output = viewModel.transform(input: makeInput(
-            openOnGitHubTapped: scheduler.createHotObservable([Recorded<Event<Void>>]())
-                .asSignal(onErrorSignalWith: .empty())
-        ))
+        let output = viewModel.transform(input: makeInput())
 
         let observer = scheduler.createObserver(RepoDetailsViewModel.State.self)
         output.state
@@ -328,36 +315,11 @@ final class RepoDetailsViewModelTests: XCTestCase {
         XCTAssertEqual(state.releaseSection.message, L10n.RepoDetails.releaseEmptyMessage)
     }
 
-    func test_openRepoURL_emitsRepoURLWhenButtonTapped() {
-        let repoURL = URL(string: "https://github.com/owner/repo")!
-        let repo = Repo.mock(htmlUrl: repoURL)
-        let viewModel = RepoDetailsViewModel(repo: repo, service: GitHubServiceMock())
-        let tapSignal = scheduler.createHotObservable([
-            .next(10, ()),
-            .next(20, ())
-        ]).asSignal(onErrorSignalWith: .empty())
-
-        let output = viewModel.transform(input: makeInput(openOnGitHubTapped: tapSignal))
-        let observer = scheduler.createObserver(URL.self)
-
-        output.openRepoURL
-            .emit(to: observer)
-            .disposed(by: disposeBag)
-
-        scheduler.start()
-
-        let emittedURLs = observer.events.compactMap(\.value.element)
-        XCTAssertEqual(emittedURLs, [repoURL, repoURL])
-    }
-
     func test_state_exposesNilAvatarURLWhenOwnerAvatarIsUnavailable() throws {
         let repo = Repo.mock(owner: .init(login: "owner", avatarUrl: nil))
         let viewModel = RepoDetailsViewModel(repo: repo, service: GitHubServiceMock())
 
-        let output = viewModel.transform(input: makeInput(
-            openOnGitHubTapped: scheduler.createHotObservable([Recorded<Event<Void>>]())
-                .asSignal(onErrorSignalWith: .empty())
-        ))
+        let output = viewModel.transform(input: makeInput())
 
         let observer = scheduler.createObserver(RepoDetailsViewModel.State.self)
 
@@ -376,10 +338,7 @@ final class RepoDetailsViewModelTests: XCTestCase {
         let repo = Repo.mock(owner: .init(login: " \n ", avatarUrl: URL(string: "https://avatars.githubusercontent.com/u/1?v=4")))
         let viewModel = RepoDetailsViewModel(repo: repo, service: GitHubServiceMock())
 
-        let output = viewModel.transform(input: makeInput(
-            openOnGitHubTapped: scheduler.createHotObservable([Recorded<Event<Void>>]())
-                .asSignal(onErrorSignalWith: .empty())
-        ))
+        let output = viewModel.transform(input: makeInput())
 
         let observer = scheduler.createObserver(RepoDetailsViewModel.State.self)
 
@@ -409,14 +368,12 @@ final class RepoDetailsViewModelTests: XCTestCase {
     }
 
     private func makeInput(
-        openOnGitHubTapped: Signal<Void> = .empty(),
         loadDetails: Signal<Bool> = .just(false),
         topicSelected: Signal<String> = .empty(),
         generateInsightsTapped: Signal<Void> = .empty(),
         viewClosed: Signal<Void> = .empty()
     ) -> RepoDetailsViewModel.Input {
         RepoDetailsViewModel.Input(
-            openOnGitHubTapped: openOnGitHubTapped,
             loadDetails: loadDetails,
             topicSelected: topicSelected,
             generateInsightsTapped: generateInsightsTapped,
@@ -464,13 +421,6 @@ extension RepoDetailsViewModelTests {
         XCTAssertNil(RepoDetailsCoordinator.topicURL(for: String(repeating: "a", count: 51)))
     }
 
-    func test_cloneURL_appendsGitExtensionToRepositoryURL() throws {
-        let url = try XCTUnwrap(URL(string: "https://github.com/owner/repo"))
-        let viewModel = RepoDetailsViewModel(repo: .mock(htmlUrl: url), service: GitHubServiceMock())
-
-        XCTAssertEqual(viewModel.cloneURL.absoluteString, "https://github.com/owner/repo.git")
-    }
-
     func test_repositoryURL_exposesSelectedRepositoryURLForSharing() throws {
         let url = try XCTUnwrap(URL(string: "https://github.com/owner/repo"))
         let viewModel = RepoDetailsViewModel(repo: .mock(htmlUrl: url), service: GitHubServiceMock())
@@ -496,19 +446,6 @@ extension RepoDetailsViewModelTests {
         let state = try XCTUnwrap(observer.events.compactMap(\.value.element).last)
         XCTAssertFalse(state.releaseSection.notesPreviewText?.contains("Final changes.") ?? true)
         XCTAssertEqual(state.releaseSection.fullNotesText, notes)
-    }
-}
-
-extension RepoDetailsViewModelTests {
-    func test_defaultBranch_trimsWhitespaceAndOmitsBlankNames() {
-        let named = RepoDetailsViewModel(repo: .mock(defaultBranch: " main "), service: GitHubServiceMock())
-        let blank = RepoDetailsViewModel(repo: .mock(defaultBranch: "  "), service: GitHubServiceMock())
-
-        let missing = RepoDetailsViewModel(repo: .mock(defaultBranch: nil), service: GitHubServiceMock())
-
-        XCTAssertEqual(named.defaultBranch, "main")
-        XCTAssertNil(missing.defaultBranch)
-        XCTAssertNil(blank.defaultBranch)
     }
 }
 
@@ -563,14 +500,5 @@ extension RepoDetailsViewModelTests {
             view.render(state)
             XCTAssertTrue(view.openReleaseButton.isHidden)
         }
-    }
-}
-
-extension RepoDetailsViewModelTests {
-    func testFullNameTrimsWhitespaceAndOmitsBlankValues() {
-        let named = RepoDetailsViewModel(repo: .mock(fullName: " owner/repo "), service: GitHubServiceMock())
-        let blank = RepoDetailsViewModel(repo: .mock(fullName: "  "), service: GitHubServiceMock())
-        XCTAssertEqual(named.fullName, "owner/repo")
-        XCTAssertNil(blank.fullName)
     }
 }

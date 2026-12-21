@@ -175,7 +175,6 @@ final class RepoDetailsInsightsViewModelTests: XCTestCase {
         viewClosed: Signal<Void> = .empty()
     ) -> RepoDetailsViewModel.Input {
         RepoDetailsViewModel.Input(
-            openOnGitHubTapped: .empty(),
             loadDetails: .just(false),
             topicSelected: .empty(),
             generateInsightsTapped: generateInsightsTapped,

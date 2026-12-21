@@ -19,7 +19,7 @@ final class GithubSearchUITests: XCTestCase {
         static let detailsDescriptionLabel = "repoDetails.descriptionLabel"
         static let detailsLanguageValueLabel = "repoDetails.languageValueLabel"
         static let detailsStarsValueLabel = "repoDetails.starsValueLabel"
-        static let detailsOpenButton = "repoDetails.openOnGitHubButton"
+        static let detailsOwnerProfileButton = "repoDetails.ownerProfile"
     }
 
     private enum UITestScenario: String {
@@ -64,9 +64,11 @@ final class GithubSearchUITests: XCTestCase {
         let starsValueLabel = app.staticTexts[AccessibilityID.detailsStarsValueLabel]
         XCTAssertEqual(starsValueLabel.label, "★ 42")
 
-        let openOnGitHubButton = app.buttons[AccessibilityID.detailsOpenButton]
-        XCTAssertTrue(openOnGitHubButton.exists)
-        XCTAssertEqual(openOnGitHubButton.label, "Open in browser")
+        let ownerProfileButton = app.buttons[AccessibilityID.detailsOwnerProfileButton]
+        let scroll = app.scrollViews.firstMatch
+        for _ in 0..<8 where !ownerProfileButton.isHittable { scroll.swipeUp() }
+        XCTAssertTrue(ownerProfileButton.isHittable)
+        XCTAssertEqual(ownerProfileButton.label, "Open owner profile")
     }
 
     func testReadmeCanExpandAndCollapse() {
