@@ -123,6 +123,8 @@ private extension RepoReleaseView {
         openReleaseButton.contentHorizontalAlignment = .leading
         openReleaseButton.titleLabel?.font = .preferredFont(forTextStyle: .body)
         openReleaseButton.titleLabel?.adjustsFontForContentSizeCategory = true
+        openReleaseButton.titleLabel?.numberOfLines = 0
+        openReleaseButton.titleLabel?.lineBreakMode = .byWordWrapping
         openReleaseButton.accessibilityIdentifier = "repoDetails.openLatestRelease"
         openReleaseButton.isHidden = true
         openReleaseButton.snp.makeConstraints { $0.height.greaterThanOrEqualTo(44).priority(999) }
