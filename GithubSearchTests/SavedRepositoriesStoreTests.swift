@@ -443,3 +443,23 @@ extension SavedRepositoriesStoreTests {
         XCTAssertFalse(try XCTUnwrap(rows.first { $0.id == 1 }).subtitle.contains(L10n.RepoDetails.forksTitle))
     }
 }
+
+extension SavedRepositoriesStoreTests {
+    func testUpdatedSortDisplaysDatesOnlyWhenKnown() throws {
+        let store = SavedRepositoriesStore(defaults: try makeDefaults())
+        let date = Date(timeIntervalSince1970: 1_700_000_000)
+        store.save(SavedRepository(repo: .mock(id: 1, updatedAt: date)))
+        store.save(SavedRepository(repo: .mock(id: 2)))
+        let list = SavedRepositoriesViewModel(store: store)
+        var rows: [SavedRepositoriesViewModel.Row] = []
+        let subscription = list.rows.drive(onNext: { rows = $0 })
+        defer { subscription.dispose() }
+
+        list.setSort(.updated)
+        let dateText = try XCTUnwrap(RepoDetailsDateFormatter.exactDate(date))
+        XCTAssertTrue(try XCTUnwrap(rows.first { $0.id == 1 }).subtitle.contains(dateText))
+        XCTAssertFalse(try XCTUnwrap(rows.first { $0.id == 2 }).subtitle.contains(dateText))
+        list.setSort(.name)
+        XCTAssertFalse(try XCTUnwrap(rows.first { $0.id == 1 }).subtitle.contains(dateText))
+    }
+}

@@ -81,7 +81,10 @@ final class SavedRepositoriesViewModel {
             return sorted.map { repo in
                 let stars = L10n.SearchResults.starsCount(repo.stargazersCount)
                 let forks = sort == .forks ? repo.forksCount.map { "\(L10n.RepoDetails.forksTitle): \($0)" } : nil
-                let metadata = [repo.language, stars, forks].compactMap { $0 }.joined(separator: "  ·  ")
+                let updated = sort == .updated
+                    ? RepoDetailsDateFormatter.exactDate(repo.updatedAt).map { "\(L10n.RepoDetails.updatedTitle): \($0)" }
+                    : nil
+                let metadata = [repo.language, stars, forks, updated].compactMap { $0 }.joined(separator: "  ·  ")
                 let subtitle = [repo.description, metadata].compactMap { $0 }.joined(separator: "\n")
                 return Row(saved: repo, subtitle: subtitle)
             }
