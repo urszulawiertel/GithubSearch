@@ -14,7 +14,7 @@ struct SavedRepository: Codable, Equatable {
     private let openIssuesCount: Int?
     private let watchersCount: Int?
     let updatedAt: Date?
-    private let topics: [String]?
+    let topics: [String]?
     private let defaultBranch: String?
     private let license: RepoLicense?
     private let owner: RepoOwner?

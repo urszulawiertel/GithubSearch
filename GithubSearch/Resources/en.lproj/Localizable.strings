@@ -92,7 +92,7 @@
 "saved.sort.recent" = "Recently saved";
 "saved.sort.name" = "Name";
 
-"saved.search.placeholder" = "Search name, language or description";
+"saved.search.placeholder" = "Search name, language, description or topic";
 "saved.search.no_matches" = "No saved repositories match your search.";
 
 "repo.details.clone.copy" = "Copy HTTPS clone URL";

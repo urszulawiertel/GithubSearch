@@ -31,8 +31,8 @@ final class SavedRepositoriesViewModel {
     var rows: Driver<[Row]> {
         Driver.combineLatest(store.repositories, selectedSort, searchQuery) { repositories, sort, query in
             let matches = repositories.filter {
-                query.isEmpty || [$0.fullName, $0.language, $0.description]
-                    .compactMap { $0 }
+                let searchableText = [$0.fullName, $0.language, $0.description].compactMap { $0 }
+                return query.isEmpty || (searchableText + ($0.topics ?? []))
                     .contains { $0.localizedCaseInsensitiveContains(query) }
             }
             let sorted: [SavedRepository]
