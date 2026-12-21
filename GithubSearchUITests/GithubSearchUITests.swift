@@ -69,6 +69,14 @@ final class GithubSearchUITests: XCTestCase {
         for _ in 0..<8 where !ownerProfileButton.isHittable { scroll.swipeUp() }
         XCTAssertTrue(ownerProfileButton.isHittable)
         XCTAssertEqual(ownerProfileButton.label, "Open owner profile")
+        for identifier in [
+            "repoDetails.openOnGitHubButton",
+            "repoDetails.copyCloneURL",
+            "repoDetails.copyDefaultBranch",
+            "repoDetails.copyFullName"
+        ] {
+            XCTAssertFalse(app.buttons[identifier].exists)
+        }
     }
 
     func testReadmeCanExpandAndCollapse() {
