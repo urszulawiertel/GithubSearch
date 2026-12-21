@@ -353,3 +353,22 @@ extension SavedRepositoriesStoreTests {
         XCTAssertEqual(viewModel.shareText(for: rows), "\(secondURL.absoluteString)\n\(try XCTUnwrap(first.repository?.htmlUrl.absoluteString))")
     }
 }
+
+extension SavedRepositoriesStoreTests {
+    func testSearchMatchesTopicsWithoutCaseSensitivity() throws {
+        let store = SavedRepositoriesStore(defaults: try makeDefaults())
+        store.save(SavedRepository(repo: .mock(id: 1, topics: ["swift-ios"])))
+        store.save(SavedRepository(repo: .mock(id: 2, topics: ["server"])))
+        let list = SavedRepositoriesViewModel(store: store)
+        var ids: [Int] = []
+        let subscription = list.rows.drive(onNext: { ids = $0.map(\.id) })
+        defer { subscription.dispose() }
+
+        list.setQuery(" SWIFT-IOS ")
+        XCTAssertEqual(ids, [1])
+        list.setQuery("SERVER")
+        XCTAssertEqual(ids, [2])
+        list.setQuery("")
+        XCTAssertEqual(ids, [2, 1])
+    }
+}
