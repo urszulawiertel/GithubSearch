@@ -70,6 +70,8 @@ private enum UITestScenario: String {
     case success
     case empty
     case offline
+    case detailsSparse
+    case detailsSectionFailure
 }
 
 private final class UITestGitHubService: GitHubServiceType {
@@ -82,7 +84,7 @@ private final class UITestGitHubService: GitHubServiceType {
 
     func fetchRepos(username: String, page: Int, perPage: Int, sort: SearchSort) -> Single<RepoPage> {
         switch scenario {
-        case .success:
+        case .success, .detailsSparse, .detailsSectionFailure:
             return .just(RepoPage(
                 repos: [
                     Repo(
@@ -94,10 +96,10 @@ private final class UITestGitHubService: GitHubServiceType {
                         forksCount: 7,
                         openIssuesCount: 2,
                         watchersCount: 10,
-                        language: "Swift",
+                        language: scenario == .detailsSparse ? nil : "Swift",
                         htmlUrl: URL(string: "https://github.com/\(username)/ios-github-search")!,
                         updatedAt: GitHubDateParser.date(from: "2026-04-03T12:30:00Z"),
-                        topics: ["ios", "github-api"],
+                        topics: scenario == .detailsSparse ? [] : ["ios", "github-api"],
                         defaultBranch: "main",
                         license: RepoLicense(name: "MIT License", spdxId: "MIT"),
                         owner: RepoOwner(login: username, avatarUrl: nil)
@@ -114,6 +116,7 @@ private final class UITestGitHubService: GitHubServiceType {
 
     func fetchLanguages(owner: String, repo: String, forceRefresh: Bool) -> Single<[RepositoryLanguage]> {
         guard scenario != .offline else { return .error(URLError(.notConnectedToInternet)) }
+        guard scenario != .detailsSparse else { return .just([]) }
         return .just([
             RepositoryLanguage(name: "Swift", bytes: 900, percentage: 90),
             RepositoryLanguage(name: "Ruby", bytes: 100, percentage: 10)
@@ -121,7 +124,10 @@ private final class UITestGitHubService: GitHubServiceType {
     }
 
     func fetchReadme(owner: String, repo: String, forceRefresh: Bool) -> Single<RepositoryReadme?> {
-        guard scenario != .offline else { return .error(URLError(.notConnectedToInternet)) }
+        guard scenario != .offline, scenario != .detailsSectionFailure else {
+            return .error(URLError(.notConnectedToInternet))
+        }
+        guard scenario != .detailsSparse else { return .just(nil) }
         return .just(RepositoryReadme(text: """
         # iOS GitHub Search
 
@@ -135,6 +141,7 @@ private final class UITestGitHubService: GitHubServiceType {
 
     func fetchLatestRelease(owner: String, repo: String) -> Single<RepositoryRelease?> {
         guard scenario != .offline else { return .error(URLError(.notConnectedToInternet)) }
+        guard scenario != .detailsSparse else { return .just(nil) }
         return .just(RepositoryRelease(
             name: "Version 1.0",
             tagName: "v1.0",

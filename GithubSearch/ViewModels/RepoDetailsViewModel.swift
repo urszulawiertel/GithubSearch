@@ -19,7 +19,6 @@ final class RepoDetailsViewModel {
         static let noStarsFallback = L10n.RepoDetails.noStarsFallback
         static let avatarAccessibilityFallback = L10n.RepoDetails.avatarAccessibilityFallback
         static let metadataFallback = L10n.RepoDetails.metadataFallback
-        static let topicsFallback = L10n.RepoDetails.topicsFallback
         static let sectionErrorMessage = L10n.RepoDetails.sectionErrorMessage
         static let languagesEmptyMessage = L10n.RepoDetails.languagesEmptyMessage
         static let readmeEmptyMessage = L10n.RepoDetails.readmeEmptyMessage
@@ -56,7 +55,6 @@ final class RepoDetailsViewModel {
         let licenseText: String
         let licenseIsSecondary: Bool
         let topics: [String]
-        let topicsEmptyText: String
         var languagesSection: LanguagesSectionState
         var readmeSection: ReadmeSectionState
         var releaseSection: ReleaseSectionState
@@ -210,7 +208,6 @@ final class RepoDetailsViewModel {
             licenseText: licenseText,
             licenseIsSecondary: licenseText == Constants.metadataFallback,
             topics: repo.topics.compactMap(Self.normalized),
-            topicsEmptyText: Constants.topicsFallback,
             languagesSection: .loading(),
             readmeSection: .loading(),
             releaseSection: .loading(),

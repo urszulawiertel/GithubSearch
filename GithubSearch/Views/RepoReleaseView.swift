@@ -40,7 +40,7 @@ final class RepoReleaseView: UIView {
         if state.fullNotesText == nil {
             isExpanded = false
         }
-        isHidden = !state.isLoading && state.titleText == nil && state.message == L10n.RepoDetails.releaseEmptyMessage
+        isHidden = !state.isLoading && !state.isError && state.titleText == nil
         skeletonStackView.isHidden = !state.isLoading
 
         openReleaseButton.isHidden = state.isLoading || state.titleText == nil

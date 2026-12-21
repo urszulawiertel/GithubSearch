@@ -29,6 +29,7 @@ final class RepoLanguagesView: UIView {
     }
 
     func render(_ state: RepoDetailsViewModel.LanguagesSectionState) {
+        isHidden = !state.isLoading && !state.isError && state.rows.isEmpty
         skeletonStackView.isHidden = !state.isLoading
 
         languagesStackView.arrangedSubviews.forEach { view in

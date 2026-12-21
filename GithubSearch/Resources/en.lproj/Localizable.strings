@@ -31,7 +31,7 @@
 "repo.details.license.title" = "License";
 "repo.details.metadata.fallback" = "Unavailable";
 "repo.details.topics.title" = "Topics";
-"repo.details.topics.fallback" = "No topics added.";
+"repo.details.supplementary.empty" = "No topics, language data or README available.";
 "repo.details.languages.section.title" = "Languages";
 "repo.details.languages.empty" = "No language data available.";
 "repo.details.readme.section.title" = "README Preview";
@@ -42,7 +42,7 @@
 "repo.details.release.published.title" = "Published";
 "repo.details.release.empty" = "No releases published yet.";
 "repo.details.section.loading" = "Loading";
-"repo.details.section.error" = "Couldn't load this section.";
+"repo.details.section.error" = "Couldn't load this section. Pull down to retry.";
 "repo.details.updated.today" = "Updated today";
 "repo.details.updated.days_ago" = "Updated %d days ago";
 "repo.details.updated.months_ago" = "Updated %d months ago";
