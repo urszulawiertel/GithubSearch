@@ -20,6 +20,7 @@ final class RepoDetailsView: UIView {
 
     let refreshControl = UIRefreshControl()
     let avatarImageView = UIImageView()
+    let ownerProfileButton = UIButton(type: .system)
     let openOnGitHubButton = UIButton(type: .system)
     let copyDefaultBranchButton = UIButton(type: .system)
     let copyCloneURLButton = UIButton(type: .system)
@@ -165,6 +166,7 @@ private extension RepoDetailsView {
         contentStackView.addArrangedSubview(releaseView)
         contentStackView.addArrangedSubview(repositoryInsightsView)
         contentStackView.addArrangedSubview(openOnGitHubButton)
+        contentStackView.addArrangedSubview(ownerProfileButton)
         contentStackView.addArrangedSubview(copyCloneURLButton)
         contentStackView.addArrangedSubview(copyDefaultBranchButton)
     }
@@ -276,6 +278,14 @@ private extension RepoDetailsView {
         copyCloneURLButton.titleLabel?.adjustsFontForContentSizeCategory = true
         copyCloneURLButton.snp.makeConstraints {
             $0.height.greaterThanOrEqualTo(44)
+        }
+
+        ownerProfileButton.setTitle(L10n.RepoDetails.openOwnerProfile, for: .normal)
+        ownerProfileButton.accessibilityIdentifier = "repoDetails.ownerProfile"
+        ownerProfileButton.titleLabel?.font = .preferredFont(forTextStyle: .body)
+        ownerProfileButton.titleLabel?.adjustsFontForContentSizeCategory = true
+        ownerProfileButton.snp.makeConstraints {
+            $0.height.greaterThanOrEqualTo(44).priority(999)
         }
 
         var configuration = UIButton.Configuration.filled()

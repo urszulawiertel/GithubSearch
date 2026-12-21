@@ -398,6 +398,16 @@ final class RepoDetailsViewModel {
 }
 
 extension RepoDetailsViewModel {
+    var ownerProfileURL: URL? {
+        let allowed = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-")
+        guard let login = Self.normalized(repo.owner?.login),
+              (1...39).contains(login.count),
+              !login.hasPrefix("-"), !login.hasSuffix("-"), !login.contains("--"),
+              login.unicodeScalars.allSatisfy(allowed.contains)
+        else { return nil }
+        return URL(string: "https://github.com")?.appendingPathComponent(login)
+    }
+
     var repositoryURL: URL { repo.htmlUrl }
     var cloneURL: URL { repo.htmlUrl.appendingPathExtension("git") }
     var defaultBranch: String? { Self.normalized(repo.defaultBranch) }

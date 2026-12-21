@@ -116,3 +116,5 @@
 "saved.sort.language" = "Language";
 
 "saved.sort.forks" = "Forks";
+
+"repo.details.owner.open" = "Open owner profile";

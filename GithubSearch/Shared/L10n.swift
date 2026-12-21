@@ -77,6 +77,7 @@ enum L10n {
         static let sectionLoadingMessage = tr("repo.details.section.loading")
         static let sectionErrorMessage = tr("repo.details.section.error")
         static let updatedToday = tr("repo.details.updated.today")
+        static let openOwnerProfile = tr("repo.details.owner.open")
         static let openButtonTitle = tr("repo.details.open.button.title")
         static let copyDefaultBranch = tr("repo.details.branch.copy")
         static let defaultBranchCopied = tr("repo.details.branch.copied")
