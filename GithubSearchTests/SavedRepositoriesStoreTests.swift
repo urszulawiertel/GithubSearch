@@ -421,3 +421,25 @@ extension SavedRepositoriesStoreTests {
         XCTAssertEqual(ids, [1])
     }
 }
+
+extension SavedRepositoriesStoreTests {
+    func testForkSortDisplaysCountsOnlyWhenKnown() throws {
+        let defaults = try makeDefaults()
+        defaults.set(Data("""
+        [
+            {"id":1,"fullName":"owner/one","stargazersCount":0,"forksCount":12},
+            {"id":2,"fullName":"owner/two","stargazersCount":0}
+        ]
+        """.utf8), forKey: storageKey)
+        let list = SavedRepositoriesViewModel(store: SavedRepositoriesStore(defaults: defaults))
+        var rows: [SavedRepositoriesViewModel.Row] = []
+        let subscription = list.rows.drive(onNext: { rows = $0 })
+        defer { subscription.dispose() }
+
+        list.setSort(.forks)
+        XCTAssertTrue(try XCTUnwrap(rows.first { $0.id == 1 }).subtitle.contains("\(L10n.RepoDetails.forksTitle): 12"))
+        XCTAssertFalse(try XCTUnwrap(rows.first { $0.id == 2 }).subtitle.contains(L10n.RepoDetails.forksTitle))
+        list.setSort(.name)
+        XCTAssertFalse(try XCTUnwrap(rows.first { $0.id == 1 }).subtitle.contains(L10n.RepoDetails.forksTitle))
+    }
+}
