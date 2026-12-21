@@ -64,6 +64,7 @@ final class SavedRepositoriesViewController: UIViewController {
         let options: [(SavedRepositoriesViewModel.Sort, String)] = [
             (.recentlySaved, L10n.Saved.sortRecent),
             (.name, L10n.Saved.sortName),
+            (.language, L10n.Saved.sortLanguage),
             (.stars, L10n.Search.sortStars),
             (.updated, L10n.Search.sortUpdated)
         ]

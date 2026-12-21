@@ -25,6 +25,7 @@ enum L10n {
         static let noMatches = tr("saved.search.no_matches")
         static let sortRecent = tr("saved.sort.recent")
         static let sortName = tr("saved.sort.name")
+        static let sortLanguage = tr("saved.sort.language")
     }
 
     enum Search {

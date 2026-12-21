@@ -7,6 +7,7 @@ final class SavedRepositoriesViewModel {
         case name
         case stars
         case updated
+        case language
     }
 
     struct Row {
@@ -52,6 +53,19 @@ final class SavedRepositoriesViewModel {
             case .name:
                 sorted = matches.sorted {
                     $0.fullName.localizedCaseInsensitiveCompare($1.fullName) == .orderedAscending
+                }
+            case .language:
+                sorted = matches.sorted { first, second in
+                    let firstLanguage = first.language?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                    let secondLanguage = second.language?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                    if firstLanguage.isEmpty != secondLanguage.isEmpty {
+                        return !firstLanguage.isEmpty
+                    }
+                    let comparison = firstLanguage.localizedCaseInsensitiveCompare(secondLanguage)
+                    if comparison != .orderedSame {
+                        return comparison == .orderedAscending
+                    }
+                    return first.fullName.localizedCaseInsensitiveCompare(second.fullName) == .orderedAscending
                 }
             }
             return sorted.map { repo in
